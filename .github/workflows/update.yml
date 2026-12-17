@@ -1,0 +1,72 @@
+name: Update The Daily Edit
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'   # every 30 minutes
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily-edit
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use India time for the daily edition
+        shell: powershell
+        run: tzutil /s "India Standard Time"
+
+      - name: Restore earlier data
+        uses: actions/cache/restore@v4
+        with:
+          path: data
+          key: data-${{ github.run_id }}
+          restore-keys: data-
+
+      - name: Gather the news and build the site
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force data/archive | Out-Null
+          if (Test-Path archive) { Copy-Item archive/*.json data/archive/ -ErrorAction SilentlyContinue }
+          ./fetch.ps1 -Root (Get-Location).Path -NoFileBuild
+          ./build-site.ps1 -Root (Get-Location).Path
+
+      - name: Save data for the next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data
+          key: data-${{ github.run_id }}
+
+      - name: Keep finished days of the brief (also keeps the schedule active)
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force archive | Out-Null
+          $today = (Get-Date).ToString('yyyy-MM-dd')
+          Get-ChildItem data/archive/*.json | Where-Object { $_.BaseName -lt $today -and -not (Test-Path "archive/$($_.Name)") } | ForEach-Object { Copy-Item $_.FullName archive/ }
+          Get-ChildItem archive/*.json -ErrorAction SilentlyContinue | Where-Object { $_.BaseName -lt (Get-Date).AddDays(-90).ToString('yyyy-MM-dd') } | Remove-Item
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A archive
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) { git commit -m "Daily brief archive $today"; git push }
+          exit 0
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

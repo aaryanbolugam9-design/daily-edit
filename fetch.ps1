@@ -1,0 +1,355 @@
+﻿# The Daily Edit - gathers news (with pictures) and YouTube videos into data\edition.json
+param([string]$Root = $PSScriptRoot, [switch]$NoFileBuild)
+$ErrorActionPreference = 'Continue'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+[Net.ServicePointManager]::DefaultConnectionLimit = 24
+Add-Type -AssemblyName System.Net.Http
+
+$dataDir = Join-Path $Root 'data'
+$archDir = Join-Path $dataDir 'archive'
+New-Item -ItemType Directory -Force $archDir | Out-Null
+
+function Write-Json($path, $obj) {
+  $tmp = "$path.tmp"
+  [IO.File]::WriteAllText($tmp, ($obj | ConvertTo-Json -Depth 8 -Compress), (New-Object Text.UTF8Encoding $false))
+  Move-Item -Force $tmp $path
+}
+$statusPath = Join-Path $dataDir 'status.json'
+$started = [DateTime]::UtcNow.ToString('o')
+Write-Json $statusPath @{ running = $true; startedAt = $started }
+
+# ---------------- sources ----------------
+$NEWS = @(
+  @{ d='ai'; n='The Verge'; u='https://www.theverge.com/rss/ai-artificial-intelligence/index.xml' }
+  @{ d='ai'; n='TechCrunch'; u='https://techcrunch.com/category/artificial-intelligence/feed/' }
+  @{ d='ai'; n='WIRED'; u='https://www.wired.com/feed/tag/ai/latest/rss' }
+  @{ d='ai'; n='OpenAI'; u='https://openai.com/news/rss.xml' }
+  @{ d='ai'; n='Google'; u='https://blog.google/technology/ai/rss/' }
+  @{ d='fashion'; n='WWD'; u='https://wwd.com/feed/' }
+  @{ d='fashion'; n='Vogue'; u='https://www.vogue.com/feed/rss' }
+  @{ d='fashion'; n='Hypebeast'; u='https://hypebeast.com/fashion/feed' }
+  @{ d='fashion'; n='GQ'; u='https://www.gq.com/feed/rss' }
+  @{ d='sneakers'; n='Sneaker News'; u='https://sneakernews.com/feed/' }
+  @{ d='sneakers'; n='Hypebeast'; u='https://hypebeast.com/footwear/feed' }
+  @{ d='sneakers'; n='Nice Kicks'; u='https://www.nicekicks.com/feed/' }
+  @{ d='sneakers'; n='Just Fresh Kicks'; u='https://www.justfreshkicks.com/feed/' }
+  @{ d='fragrance'; n='CaFleureBon'; u='https://cafleurebon.com/feed/' }
+  @{ d='fragrance'; n='Now Smell This'; u='https://www.nstperfume.com/feed/' }
+  @{ d='fragrance'; n='The Perfume Society'; u='https://perfumesociety.org/feed/' }
+  @{ d='fragrance'; n='Allure'; u='https://www.allure.com/feed/rss'; f='fragrance|perfume|parfum|cologne|scent|eau de' }
+  @{ d='fragrance'; n='WWD Beauty'; u='https://wwd.com/beauty-industry-news/feed/'; f='fragrance|perfume|parfum|cologne|scent' }
+  @{ d='fragrance'; n='Glossy'; u='https://www.glossy.co/feed/'; f='fragrance|perfume|parfum|cologne|scent' }
+  @{ d='watches'; n='Hodinkee'; u='https://www.hodinkee.com/articles/rss.xml' }
+  @{ d='watches'; n='Monochrome'; u='https://monochrome-watches.com/feed/' }
+  @{ d='watches'; n='Fratello'; u='https://www.fratellowatches.com/feed/' }
+  @{ d='watches'; n='aBlogtoWatch'; u='https://www.ablogtowatch.com/feed/' }
+  @{ d='watches'; n='Worn & Wound'; u='https://wornandwound.com/feed/' }
+)
+# stories from general feeds that belong to another desk too
+$ROUTE = [ordered]@{
+  fragrance = '\b(fragrances?|perfumes?|parfums?|colognes?|eau de)\b'
+  watches   = '\b(rolex|omega|patek|audemars|tag heuer|cartier tank|grand seiko|wristwatch|timepiece|chronograph)\b'
+  sneakers  = '\b(sneakers?|air jordan|jordan \d|dunk|yeezy|air max|new balance \d|samba|asics gel)\b'
+}
+$YT = @(
+  @{ d='ai'; n='OpenAI'; id='UCXZCJLdBC09xxGZ6gcdrc6A' }
+  @{ d='ai'; n='Google DeepMind'; id='UCP7jMXSY2xbc3KCAE0MHQ-A' }
+  @{ d='ai'; n='Anthropic'; id='UCrDwWp7EBBv4NwvScIpBDOA' }
+  @{ d='ai'; n='The Verge'; id='UCddiUEpeqJcYeBxX1IVBKvQ'; f='\bAI\b|GPT|Gemini|Claude|model|robot|chip|OpenAI|agent' }
+  @{ d='ai'; n='Matt Wolfe'; id='UChpleBmo18P08aKCIgti38g' }
+  @{ d='ai'; n='Two Minute Papers'; id='UCbfYPyITQ-7l4upoX8nvctg' }
+  @{ d='ai'; n='AI Explained'; id='UCNJ1Ymd5yFuUPtn21xtRbbw' }
+  @{ d='ai'; n='MattVidPro'; id='UC5Wz4fFacYuON6IKbhSa7Zw' }
+  @{ d='fashion'; n='Dior'; id='UC6xD-jKli-_qIYXDTsNv4dw' }
+  @{ d='fashion'; n='CHANEL'; id='UCclHSnngVTZK7LEOQAzcg1w' }
+  @{ d='fashion'; n='Louis Vuitton'; id='UC5q0PIKGr2lGOsiT14AlEYg' }
+  @{ d='fashion'; n='Gucci'; id='UCo6fjlKg6GuCmEMeqYbGJng' }
+  @{ d='fashion'; n='Prada'; id='UCyKqxNOVX6e1kBKB23g8r6g' }
+  @{ d='fashion'; n='Balenciaga'; id='UC08-C3TjnbKb6MPnfJd3IVQ' }
+  @{ d='fashion'; n='Burberry'; id='UCw7aeTxfJ4aP8REx8SMZQxQ' }
+  @{ d='fashion'; n='Versace'; id='UCrx5pVziMo1qzF8isicR5SQ' }
+  @{ d='fashion'; n='Vogue'; id='UCRXiA3h1no_PFkb1JCP0yMA' }
+  @{ d='sneakers'; n='Nike'; id='UCUFgkRb0ZHc4Rpq15VRCICA' }
+  @{ d='sneakers'; n='adidas'; id='UCuLUOxd7ezJ8c6NSLBNRRfg' }
+  @{ d='sneakers'; n='New Balance'; id='UC1CzgJDVIX-vk2hQzeubT7A' }
+  @{ d='sneakers'; n='Hypebeast'; id='UCmd52DyhaO4E1Cvy4RrHuew' }
+  @{ d='sneakers'; n='Highsnobiety'; id='UCNe161YMUykW264kFe5PWxA' }
+  @{ d='fragrance'; n='Jeremy Fragrance'; id='UCzKrJ5NSA9o7RHYRG12kHZw' }
+  @{ d='fragrance'; n='Demi Rawling'; id='UC88iYYngvMLb_3obJKMCI3w' }
+  @{ d='fragrance'; n='The Perfume Guy'; id='UCFarEEFsV90-pvUU0XdUdgQ' }
+  @{ d='fragrance'; n='Redolessence'; id='UCuSy0Z5UwvkMQ7lXRbUdOnQ' }
+  @{ d='fragrance'; n='Gents Scents'; id='UC9IImcLkUdmURWtQhxu8VwQ' }
+  @{ d='fragrance'; n='Parfums de Marly'; id='UCGw60v_-iDp8gK6FNrP66uQ' }
+  @{ d='fragrance'; n='Maison Francis Kurkdjian'; id='UCTj44UFzFZXrvFhY_N84xRA' }
+  @{ d='fragrance'; n='Jo Malone London'; id='UCWMSJ5L5Zvkr9JfflU4JMUA' }
+  @{ d='fragrance'; n='Guerlain'; id='UCeHcEArSCMt-0vB47KaahQQ' }
+  @{ d='fragrance'; n='Tom Ford Beauty'; id='UCi7nMpXuCXT_SUOOE6Yy2ag' }
+  @{ d='fragrance'; n='Lattafa'; id='UC04itXm1W5_mV0wammtZ3ww' }
+  @{ d='watches'; n='Hodinkee'; id='UCZnVGL3UzxeC1LMrJGcI0Cg' }
+  @{ d='watches'; n='Teddy Baldassarre'; id='UCLGp7H4XuzA9TLJ0L4PUx8w' }
+  @{ d='watches'; n='Watchfinder'; id='UCLaoR2K7Dsa_KUK-DVpdZZA' }
+  @{ d='watches'; n='Rolex'; id='UClJXNsEKylFoB4ae6tZ9z5Q' }
+  @{ d='watches'; n='OMEGA'; id='UCF0mZ8eOx3ie5yCErYRoT5A' }
+  @{ d='watches'; n='Cartier'; id='UCu16y62LPCwTknfV5_7Zalg' }
+  @{ d='watches'; n='TUDOR'; id='UCKbir32FH17L-yPJro_UmxQ' }
+)
+
+# ---------------- http ----------------
+$handler = New-Object System.Net.Http.HttpClientHandler
+$handler.AutomaticDecompression = [Net.DecompressionMethods]::GZip -bor [Net.DecompressionMethods]::Deflate
+$client = New-Object System.Net.Http.HttpClient($handler)
+$client.Timeout = [TimeSpan]::FromSeconds(25)
+$client.DefaultRequestHeaders.TryAddWithoutValidation('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36') | Out-Null
+$client.DefaultRequestHeaders.TryAddWithoutValidation('Accept-Language', 'en-US,en;q=0.9') | Out-Null
+
+function Get-Many([string[]]$urls) {
+  $tasks = @(foreach ($u in $urls) { $client.GetStringAsync($u) })
+  try { [Threading.Tasks.Task]::WaitAll($tasks, 60000) | Out-Null } catch {}
+  $out = @{}
+  for ($i = 0; $i -lt $urls.Count; $i++) {
+    if ($tasks[$i].Status -eq 'RanToCompletion') { $out[$urls[$i]] = $tasks[$i].Result }
+  }
+  $out
+}
+
+# ---------------- parsing helpers ----------------
+$MON = @{Jan=1;Feb=2;Mar=3;Apr=4;May=5;Jun=6;Jul=7;Aug=8;Sep=9;Oct=10;Nov=11;Dec=12}
+function Parse-Date([string]$s) {
+  if (-not $s) { return $null }
+  $s = $s.Trim()
+  $m = [regex]::Match($s, '(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([+-]\d{4}|[A-Z]{1,4})?')
+  if ($m.Success -and $MON.ContainsKey($m.Groups[2].Value)) {
+    try {
+      $off = [TimeSpan]::Zero; $z = $m.Groups[7].Value
+      if ($z -match '^[+-]\d{4}$') { $off = New-Object TimeSpan ([int]$z.Substring(0,3)), ([int]($z.Substring(0,1) + $z.Substring(3,2))), 0 }
+      elseif ($z -eq 'EST') { $off = [TimeSpan]::FromHours(-5) } elseif ($z -eq 'EDT') { $off = [TimeSpan]::FromHours(-4) }
+      elseif ($z -eq 'PST') { $off = [TimeSpan]::FromHours(-8) } elseif ($z -eq 'PDT') { $off = [TimeSpan]::FromHours(-7) }
+      $sec = 0; if ($m.Groups[6].Success) { $sec = [int]$m.Groups[6].Value }
+      $dto = New-Object DateTimeOffset ([int]$m.Groups[3].Value), $MON[$m.Groups[2].Value], ([int]$m.Groups[1].Value), ([int]$m.Groups[4].Value), ([int]$m.Groups[5].Value), $sec, $off
+      return $dto.UtcDateTime.ToString('yyyy-MM-ddTHH:mm:ssZ')
+    } catch {}
+  }
+  $d = [DateTimeOffset]::MinValue
+  if ([DateTimeOffset]::TryParse($s, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AssumeUniversal, [ref]$d)) {
+    return $d.UtcDateTime.ToString('yyyy-MM-ddTHH:mm:ssZ')
+  }
+  $null
+}
+function Clean-Text([string]$s, [int]$max = 320) {
+  if (-not $s) { return '' }
+  $s = [regex]::Replace($s, '(?is)<(script|style|figure|figcaption)[^>]*>.*?</\1>', ' ')
+  $s = [regex]::Replace($s, '<[^>]+>', ' ')
+  $s = [Net.WebUtility]::HtmlDecode([Net.WebUtility]::HtmlDecode($s))
+  $s = [regex]::Replace($s, '\s+', ' ').Trim()
+  $s = [regex]::Replace($s, '(The post .{0,200} appeared first on .*$)|(\[(…|&#8230;|\.\.\.)\]\s*$)', '').Trim()
+  $s = [regex]::Replace($s, '\s*(©\s*[A-Z][\w ]{1,30},?\s*\d{4}\.?\s*)?(\|\s*(Permalink|No comment|Add to del\.icio\.us|Comments?)\b.*)$', '').Trim()
+  $s = [regex]::Replace($s, '\s*(Read more|Continue reading)\s*(»|›|\.\.\.|…)?\s*$', '', 'IgnoreCase').Trim()
+  if ($s.Length -gt $max) { $cut = $s.Substring(0, $max); $sp = $cut.LastIndexOf(' '); if ($sp -gt 200) { $cut = $cut.Substring(0, $sp) }; $s = $cut.TrimEnd(',', ';', ':') + '…' }
+  $s
+}
+function Good-Img([string]$u) {
+  if (-not $u) { return $null }
+  $u = [Net.WebUtility]::HtmlDecode($u.Trim())
+  if ($u.StartsWith('//')) { $u = 'https:' + $u }
+  if ($u -notmatch '^https?://') { return $null }
+  if ($u -match 'feedburner|gravatar|pixel|1x1|spacer|/emoji/|share-button|\.svg(\?|$)|doubleclick|stats\.wp') { return $null }
+  $u
+}
+function Child($n, [string[]]$names) {
+  foreach ($nm in $names) { $e = $n.SelectSingleNode("*[local-name()='$nm']"); if ($e) { return $e } }
+  $null
+}
+function Parse-News([string]$text, $src) {
+  $out = New-Object System.Collections.ArrayList
+  try { $x = New-Object Xml.XmlDocument; $x.XmlResolver = $null; $x.LoadXml($text.Trim()) } catch { return $out }
+  $nodes = $x.SelectNodes("//*[local-name()='item' or local-name()='entry']")
+  $i = 0
+  foreach ($n in $nodes) {
+    if ($i++ -ge 30) { break }
+    $title = Clean-Text ((Child $n 'title').InnerText) 220
+    if (-not $title) { continue }
+    $link = $null
+    foreach ($l in $n.SelectNodes("*[local-name()='link']")) {
+      $h = $l.GetAttribute('href'); $rel = $l.GetAttribute('rel')
+      if ($h -and (-not $rel -or $rel -eq 'alternate')) { $link = $h; break }
+      if (-not $h -and $l.InnerText -match '^https?://') { $link = $l.InnerText.Trim(); break }
+    }
+    if (-not $link) { $g = Child $n 'guid'; if ($g -and $g.InnerText -match '^https?://') { $link = $g.InnerText.Trim() } }
+    if (-not $link -or $link -notmatch '^https?://') { continue }
+    $date = Parse-Date ((Child $n @('pubDate','published','updated','date')).InnerText)
+    $descNode = Child $n @('description','summary')
+    $bodyNode = Child $n @('encoded','content')
+    $desc = if ($descNode) { $descNode.InnerText } else { '' }
+    $body = if ($bodyNode) { $bodyNode.InnerText } else { '' }
+    # picture
+    $img = $null
+    foreach ($mc in $n.SelectNodes(".//*[local-name()='content' and @url] | .//*[local-name()='thumbnail' and @url]")) {
+      $u = $mc.GetAttribute('url'); $t = $mc.GetAttribute('type'); $med = $mc.GetAttribute('medium')
+      if ($med -eq 'video' -or ($t -and $t -notmatch '^image')) { continue }
+      $img = Good-Img $u; if ($img) { break }
+    }
+    if (-not $img) { foreach ($en in $n.SelectNodes("*[local-name()='enclosure']")) { if ($en.GetAttribute('type') -match '^image') { $img = Good-Img $en.GetAttribute('url'); if ($img) { break } } } }
+    if (-not $img) {
+      foreach ($m in [regex]::Matches("$desc $body", '<img[^>]+?src=["'']([^"'']+)["'']')) { $img = Good-Img $m.Groups[1].Value; if ($img) { break } }
+    }
+    $summary = Clean-Text $desc 320
+    if ($summary.Length -lt 60) { $summary = Clean-Text $body 320 }
+    if ($summary -eq $title) { $summary = '' }
+    [void]$out.Add([ordered]@{ title = $title; url = $link; source = $src.n; desk = $src.d; published = $date; image = $img; summary = $summary })
+  }
+  $out
+}
+function Parse-Videos([string]$text, $ch) {
+  $out = New-Object System.Collections.ArrayList
+  try { $x = New-Object Xml.XmlDocument; $x.XmlResolver = $null; $x.LoadXml($text.Trim()) } catch { return $out }
+  foreach ($e in $x.SelectNodes("//*[local-name()='entry']")) {
+    $vid = (Child $e 'videoId').InnerText
+    if ($vid -notmatch '^[\w-]{11}$') { continue }
+    $title = Clean-Text ((Child $e 'title').InnerText) 200
+    if ($ch.f -and $title -notmatch $ch.f) { continue }
+    $href = ''; $l = Child $e 'link'; if ($l) { $href = $l.GetAttribute('href') }
+    $grp = Child $e 'group'
+    $desc = ''; $views = 0
+    if ($grp) {
+      $dn = Child $grp 'description'; if ($dn) { $desc = Clean-Text $dn.InnerText 240 }
+      $cm = Child $grp 'community'; if ($cm) { $st = Child $cm 'statistics'; if ($st) { [int64]::TryParse($st.GetAttribute('views'), [ref]$views) | Out-Null } }
+    }
+    [void]$out.Add([ordered]@{ id = $vid; title = $title; channel = $ch.n; desk = $ch.d; published = (Parse-Date (Child $e 'published').InnerText); short = ($href -match '/shorts/'); views = $views; summary = $desc })
+  }
+  $out
+}
+
+# ---------------- gather ----------------
+$ok = 0; $failed = New-Object System.Collections.ArrayList
+$newsText = Get-Many ($NEWS | ForEach-Object { $_.u })
+$ytUrls = $YT | ForEach-Object { "https://www.youtube.com/feeds/videos.xml?channel_id=$($_.id)" }
+$ytText = Get-Many $ytUrls
+
+$all = New-Object System.Collections.ArrayList
+foreach ($s in $NEWS) {
+  if (-not $newsText.ContainsKey($s.u)) { [void]$failed.Add($s.n); continue }
+  $items = Parse-News $newsText[$s.u] $s
+  if ($items.Count -eq 0) { [void]$failed.Add($s.n); continue }
+  $ok++
+  foreach ($it in $items) {
+    if ($s.f -and ($it.title + ' ' + $it.summary) -notmatch $s.f) { continue }
+    [void]$all.Add($it)
+    foreach ($k in $ROUTE.Keys) {
+      if ($k -ne $it.desk -and $it.title -match $ROUTE[$k]) { $c = [ordered]@{}; foreach ($p in $it.Keys) { $c[$p] = $it[$p] }; $c.desk = $k; [void]$all.Add($c) }
+    }
+  }
+}
+$vids = New-Object System.Collections.ArrayList
+for ($i = 0; $i -lt $YT.Count; $i++) {
+  $u = $ytUrls[$i]
+  if (-not $ytText.ContainsKey($u)) { [void]$failed.Add('YouTube: ' + $YT[$i].n); continue }
+  $ok++
+  foreach ($v in (Parse-Videos $ytText[$u] $YT[$i])) { [void]$vids.Add($v) }
+}
+
+# pictures for stories whose feed had none: read the article's share image (cached)
+$ogPath = Join-Path $dataDir 'og-cache.json'
+$og = @{}
+if (Test-Path $ogPath) { try { (Get-Content -Raw -Encoding UTF8 $ogPath | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $og[$_.Name] = $_.Value } } catch {} }
+$cutoff = [DateTime]::UtcNow.AddDays(-10).ToString('yyyy-MM-ddTHH:mm:ssZ')
+$need = @($all | Where-Object { -not $_.image -and -not $og.ContainsKey($_.url) -and $_.published -and $_.published -ge $cutoff } | ForEach-Object { $_.url } | Select-Object -Unique | Select-Object -First 50)
+if ($need.Count) {
+  $pages = Get-Many $need
+  foreach ($u in $need) {
+    $img = ''
+    if ($pages.ContainsKey($u)) {
+      $h = $pages[$u]
+      $m = [regex]::Match($h, '<meta[^>]+(?:property|name)=["''](?:og:image|twitter:image)(?::src)?["''][^>]*?content=["'']([^"'']+)["'']', 'IgnoreCase')
+      if (-not $m.Success) { $m = [regex]::Match($h, '<meta[^>]+content=["'']([^"'']+)["''][^>]*?(?:property|name)=["''](?:og:image|twitter:image)["'']', 'IgnoreCase') }
+      if ($m.Success) { $g = Good-Img $m.Groups[1].Value; if ($g) { $img = $g } }
+    }
+    if ($pages.ContainsKey($u)) { $og[$u] = $img }
+  }
+}
+foreach ($it in $all) { if (-not $it.image -and $og[$it.url]) { $it.image = $og[$it.url] } }
+# keep the cache small
+if ($og.Count -gt 3000) { $keep = @{}; foreach ($it in $all) { if ($og.ContainsKey($it.url)) { $keep[$it.url] = $og[$it.url] } }; $og = $keep }
+Write-Json $ogPath $og
+
+# ---------------- build edition ----------------
+$desks = 'ai','fashion','sneakers','fragrance','watches'
+$now = [DateTime]::UtcNow
+$news = [ordered]@{}; $videos = [ordered]@{}
+foreach ($d in $desks) {
+  $seen = @{}
+  $list = @($all | Where-Object { $_.desk -eq $d } | Sort-Object { if ($_.published) { $_.published } else { '0' } } -Descending | Where-Object {
+    $k = ($_.title.ToLower() -replace '[^a-z0-9]', ''); $u = $_.url
+    if ($seen.ContainsKey($k) -or $seen.ContainsKey($u)) { $false } else { $seen[$k] = 1; $seen[$u] = 1; $true }
+  } | Select-Object -First 40)
+  $news[$d] = $list
+  $vs = @{}
+  $videos[$d] = @($vids | Where-Object { $_.desk -eq $d -and $_.published -and $_.published -ge $now.AddDays(-45).ToString('yyyy-MM-ddTHH:mm:ssZ') } | Sort-Object published -Descending | Where-Object { if ($vs.ContainsKey($_.id)) { $false } else { $vs[$_.id] = 1; $true } } | Select-Object -First 40)
+}
+$localDay = (Get-Date).ToString('yyyy-MM-dd')
+$edition = [ordered]@{
+  date = $localDay
+  updated = $now.ToString('yyyy-MM-ddTHH:mm:ssZ')
+  news = $news
+  videos = $videos
+  sourcesOk = $ok
+  sourcesFailed = @($failed)
+}
+$total = 0; foreach ($d in $desks) { $total += $news[$d].Count }
+if ($total -gt 0) {
+  Write-Json (Join-Path $dataDir 'edition.json') $edition
+  Write-Json (Join-Path $archDir "$localDay.json") $edition
+  # archive: keep 90 days
+  Get-ChildItem $archDir -Filter '*.json' | Where-Object { $_.BaseName -lt (Get-Date).AddDays(-90).ToString('yyyy-MM-dd') } | Remove-Item -Force -ErrorAction SilentlyContinue
+  # one-file edition: photos shrunk and saved inside "The Daily Edit.html" (not needed for the website)
+  if (-not $NoFileBuild) { try {
+    Add-Type -AssemblyName System.Drawing
+    $thumbDir = Join-Path $dataDir 'thumbs'
+    New-Item -ItemType Directory -Force $thumbDir | Out-Null
+    $md5 = [Security.Cryptography.MD5]::Create()
+    $nameOf = { param($u) ([BitConverter]::ToString($md5.ComputeHash([Text.Encoding]::UTF8.GetBytes($u))) -replace '-', '').ToLower().Substring(0, 16) + '.jpg' }
+    $jpeg = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
+    $imgs = @(foreach ($d in $desks) { foreach ($it in $news[$d]) { if ($it.image -and $it.image -match '^https?://') { $it.image } } }) | Select-Object -Unique
+    $missing = @($imgs | Where-Object { -not (Test-Path (Join-Path $thumbDir (& $nameOf $_))) })
+    if ($missing.Count) {
+      $ic = New-Object System.Net.Http.HttpClient($handler, $false)
+      $ic.Timeout = [TimeSpan]::FromSeconds(50)
+      $ic.DefaultRequestHeaders.TryAddWithoutValidation('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36') | Out-Null
+      $ic.DefaultRequestHeaders.TryAddWithoutValidation('Accept', 'image/jpeg,image/png,image/gif') | Out-Null
+      $tasks = @(foreach ($u in $missing) { $ic.GetByteArrayAsync($u) })
+      try { [Threading.Tasks.Task]::WaitAll($tasks, 120000) | Out-Null } catch {}
+      for ($i = 0; $i -lt $missing.Count; $i++) {
+        if ($tasks[$i].Status -ne 'RanToCompletion') { Add-Content (Join-Path $dataDir 'log.txt') ("photo dl $($tasks[$i].Status): $($missing[$i])"); continue }
+        $ms = $null; $src = $null; $bmp = $null; $g = $null
+        try {
+          $ms = New-Object IO.MemoryStream (, $tasks[$i].Result)
+          $src = [Drawing.Image]::FromStream($ms)
+          $w = [Math]::Min(560, $src.Width); $h = [int][Math]::Round($src.Height * $w / $src.Width)
+          if ($h -gt 520) { $h = 520; $w = [int][Math]::Round($src.Width * 520 / $src.Height) }
+          $bmp = New-Object Drawing.Bitmap $w, $h
+          $g = [Drawing.Graphics]::FromImage($bmp)
+          $g.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+          $g.Clear([Drawing.Color]::White); $g.DrawImage($src, 0, 0, $w, $h)
+          $ep = New-Object Drawing.Imaging.EncoderParameters 1
+          $ep.Param[0] = New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality), ([long]68)
+          $outMs = New-Object IO.MemoryStream; $bmp.Save($outMs, $jpeg, $ep); [IO.File]::WriteAllBytes((Join-Path $thumbDir (& $nameOf $missing[$i])), $outMs.ToArray()); $outMs.Dispose()
+        } catch { Add-Content (Join-Path $dataDir 'log.txt') ("photo: $($missing[$i]) $_") } finally { if ($g) { $g.Dispose() }; if ($bmp) { $bmp.Dispose() }; if ($src) { $src.Dispose() }; if ($ms) { $ms.Dispose() } }
+      }
+      $ic.Dispose()
+    }
+    $embedded = 0
+    foreach ($d in $desks) { foreach ($it in $news[$d]) {
+      if (-not $it.image -or $it.image -notmatch '^https?://') { continue }
+      $tf = Join-Path $thumbDir (& $nameOf $it.image)
+      if (Test-Path $tf) { $it.image = 'data:image/jpeg;base64,' + [Convert]::ToBase64String([IO.File]::ReadAllBytes($tf)); $embedded++ }
+    } }
+    Get-ChildItem $thumbDir -Filter '*.jpg' | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-30) } | Remove-Item -Force -ErrorAction SilentlyContinue
+    $tpl = [IO.File]::ReadAllText((Join-Path $Root 'index.html'))
+    $json = ($edition | ConvertTo-Json -Depth 8 -Compress).Replace('</', '<\/')
+    $page = $tpl.Replace('</head>', "<script id=""edition"" type=""application/json"">$json</script>`n</head>")
+    $outFile = Join-Path $Root 'The Daily Edit.html'
+    [IO.File]::WriteAllText("$outFile.tmp", $page, (New-Object Text.UTF8Encoding $false))
+    Move-Item -Force "$outFile.tmp" $outFile
+  } catch { Add-Content (Join-Path $dataDir 'log.txt') ("{0} one-file build: {1}" -f (Get-Date), $_) } }
+}
+Write-Json $statusPath @{ running = $false; startedAt = $started; finishedAt = [DateTime]::UtcNow.ToString('o'); ok = $ok; failed = @($failed); stories = $total }
+$client.Dispose()
