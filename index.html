@@ -8,6 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Daily Edit">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0e11'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23f3f2ef'%3EE%3C/text%3E%3C/svg%3E">
 <title>The Daily Edit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -649,6 +651,8 @@ $('newpill').onclick=()=>{$('newpill').classList.remove('show');render(true)};
 async function loadArchive(){if(FILE&&!S.status)return;try{S.archive=arr(await getJSON(api('/api/archive'))).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x));if(S.view==='brief')render(true)}catch{}}
 async function loadDay(day){try{const ed=await getJSON(api('/api/archive/'+day));S.briefEd=day===S.ed?.date?null:ed;render(true)}catch{toast('That day is not available')}}
 
+// installable app: works offline with the last edition it saw
+if(STATIC&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 route();
 (async()=>{
  // opened as a file: show the saved edition at once, then switch to the live one from the background app

@@ -26,4 +26,8 @@ foreach ($f in Get-ChildItem (Join-Path $data 'archive') -Filter '*.json' -Error
 $days = @($days | Sort-Object -Descending)
 [IO.File]::WriteAllText((Join-Path $site 'archive\index.json'), (ConvertTo-Json -Compress -InputObject $days), $utf8)
 [IO.File]::WriteAllText((Join-Path $site '.nojekyll'), '', $utf8)
+# installable phone app: manifest, offline helper and icons
+foreach ($f in 'manifest.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png') {
+  $p = Join-Path $Root $f; if (Test-Path $p) { Copy-Item $p $site -Force }
+}
 "Site built: $($days.Count) archived days, edition from $($ed.updated)"
