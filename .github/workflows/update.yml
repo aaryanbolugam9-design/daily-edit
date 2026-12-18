@@ -114,7 +114,14 @@ jobs:
     steps:
       - name: Wait, then start the next update
         run: |
-          started=$(gh api "repos/$GH_REPO/actions/runs/${{ github.run_id }}" --jq .run_started_at)
-          wait=$(( $(date -d "$started" +%s) + 1800 - $(date +%s) ))
+          started=$(gh api "repos/$GH_REPO/actions/runs/${{ github.run_id }}" --jq .run_started_at || true)
+          start_s=$(date -d "$started" +%s 2>/dev/null || date +%s)
+          wait=$(( start_s + 1800 - $(date +%s) ))
+          if [ "$wait" -gt 1800 ]; then wait=1800; fi
           if [ "$wait" -gt 0 ]; then echo "Next update in $wait seconds"; sleep "$wait"; fi
-          gh workflow run update.yml --ref main
+          # try hard: if this hand-off is lost, only the slower backup timer would restart the updates
+          for i in 1 2 3 4 5 6; do
+            if gh workflow run update.yml --ref main; then echo "Next update started"; exit 0; fi
+            echo "Could not start the next update (try $i), retrying"; sleep 30
+          done
+          exit 1
