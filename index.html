@@ -327,6 +327,7 @@ const okImg=u=>typeof u==='string'&&(/^https?:\/\//i.test(u)||/^data:image\/(jpe
 const FILE=location.protocol==='file:';
 const APP='http://localhost:8765';
 const API=FILE?APP:'';
+const BUILD='dev';// replaced with the app's version when the website is built
 const SITE='https://aaryanbolugam9-design.github.io/daily-edit/';// the public website address, for reading on a phone
 // as a website (GitHub Pages): the edition is built into the page and updated files sit beside it
 const STATIC=!FILE&&!!document.getElementById('edition');
@@ -706,8 +707,18 @@ function dateline(){
  $('refresh').disabled=!!st?.running;
  if(FILE&&!st&&ed?.updated){const u=new Date(ed.updated);$('dateline').innerHTML=esc(u.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}))+' · Saved edition from '+esc(u.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}))+` · ${NEWS.length} stories · ${VIDS.length} videos`}
 }
+function appUpdate(){
+ const v=String(S.status.build).replace(/[^\w]/g,''),key='de_upd_'+v;
+ try{if(sessionStorage.getItem(key))return}catch{}// tried once already: never loop
+ const busy=$('pm').classList.contains('show')||$('rm').classList.contains('show')||S.view==='shorts'||S.view==='sixty';
+ if(!busy||document.visibilityState!=='visible'){try{sessionStorage.setItem(key,'1')}catch{}
+  location.replace(location.pathname+'?v='+v+location.hash)}// ?v= asks GitHub for the new page, not a saved one
+ else if(!appUpdate.told){appUpdate.told=1;toast('A new version of The Daily Edit is ready. It will load when you leave this video or story.')}
+}
 async function poll(){
  try{S.status=await getJSON(api('/api/status'));S.offline=false}catch{S.status=null;if(!S.ed){S.offline=true;render()}}
+ // a new version of the app was published: switch to it (straight away, or as soon as no video or story is open)
+ if(STATIC&&BUILD!=='dev'&&S.status?.build&&S.status.build!==BUILD)appUpdate();
  dateline();
  const ed=S.ed;
  if(S.status&&!S.status.running&&S.status.finishedAt&&(!ed||S.status.finishedAt>(S.seenFinish||''))){S.seenFinish=S.status.finishedAt;await loadEdition()}

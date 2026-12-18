@@ -22,10 +22,14 @@ if (-not $ed.updated -or $stories -lt 60 -or $filled -lt [Math]::Ceiling($deskNa
 
 # the page, with today's edition built in so it shows at once on a phone
 $tpl = [IO.File]::ReadAllText((Join-Path $Root 'index.html'))
+# version of the app's design and code: open copies compare it and reload themselves when it changes
+$md5 = [Security.Cryptography.MD5]::Create()
+$build = -join ($md5.ComputeHash([Text.Encoding]::UTF8.GetBytes($tpl)) | Select-Object -First 6 | ForEach-Object { $_.ToString('x2') })
+$tpl = $tpl.Replace("const BUILD='dev';", "const BUILD='$build';")
 $page = $tpl.Replace('</head>', "<script id=""edition"" type=""application/json"">$($edText.Replace('</', '<\/'))</script>`n</head>")
 [IO.File]::WriteAllText((Join-Path $site 'index.html'), $page, $utf8)
 [IO.File]::WriteAllText((Join-Path $site 'edition.json'), $edText, $utf8)
-[IO.File]::WriteAllText((Join-Path $site 'status.json'), (@{ running = $false; finishedAt = $ed.updated } | ConvertTo-Json -Compress), $utf8)
+[IO.File]::WriteAllText((Join-Path $site 'status.json'), (@{ running = $false; finishedAt = $ed.updated; build = $build } | ConvertTo-Json -Compress), $utf8)
 
 # daily brief archive
 $days = @()
