@@ -11,6 +11,15 @@ if (-not (Test-Path $edPath)) { throw 'No edition was gathered.' }
 $edText = [IO.File]::ReadAllText($edPath)
 $ed = $edText | ConvertFrom-Json
 
+# safety check: never replace the live site with a broken or nearly empty edition
+# (if this fails, publishing is skipped and readers keep the last good edition until the next run)
+$deskNames = @($ed.news.PSObject.Properties.Name)
+$stories = 0; $filled = 0
+foreach ($d in $deskNames) { $n = @($ed.news.$d).Count; $stories += $n; if ($n -ge 3) { $filled++ } }
+if (-not $ed.updated -or $stories -lt 60 -or $filled -lt [Math]::Ceiling($deskNames.Count * 0.6)) {
+  throw "Edition looks broken ($stories stories, $filled of $($deskNames.Count) sections filled); keeping the last good site."
+}
+
 # the page, with today's edition built in so it shows at once on a phone
 $tpl = [IO.File]::ReadAllText((Join-Path $Root 'index.html'))
 $page = $tpl.Replace('</head>', "<script id=""edition"" type=""application/json"">$($edText.Replace('</', '<\/'))</script>`n</head>")

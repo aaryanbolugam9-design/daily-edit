@@ -260,9 +260,11 @@ const SITE='https://aaryanbolugam9-design.github.io/daily-edit/';// the public w
 const STATIC=!FILE&&!!document.getElementById('edition');
 function api(p){
  if(!STATIC)return API+p;
- if(p==='/api/edition')return 'edition.json';
- if(p==='/api/status')return 'status.json';
- if(p==='/api/archive')return 'archive/index.json';
+ // ?t= makes GitHub's servers hand out the newest copy instead of one saved up to 10 minutes ago
+ const fresh=f=>f+'?t='+Date.now();
+ if(p==='/api/edition')return fresh('edition.json');
+ if(p==='/api/status')return fresh('status.json');
+ if(p==='/api/archive')return fresh('archive/index.json');
  const m=p.match(/^\/api\/archive\/(\d{4}-\d{2}-\d{2})$/);if(m)return 'archive/'+m[1]+'.json';
  return null;
 }
@@ -667,6 +669,9 @@ route();
  // fresh every time it opens: if the edition is more than 15 minutes old, gather the news now
  if(!STATIC&&S.status&&!S.status.running&&S.ed?.updated&&Date.now()-Date.parse(S.ed.updated)>15*6e4)askRefresh(true);
  setInterval(()=>{poll();if(S.view==='home'||S.view==='latest')dateline()},60000);
+ // every time the app is opened again (from the home screen, the app switcher or another tab), check for news at once
+ let lastWake=0;const wake=()=>{if(document.visibilityState!=='visible'||Date.now()-lastWake<5000)return;lastWake=Date.now();poll().then(dateline).catch(()=>{})};
+ document.addEventListener('visibilitychange',wake);addEventListener('pageshow',wake);addEventListener('focus',wake);addEventListener('online',wake);
  // midnight: a new day means a new edition, the server gathers it by itself
  setInterval(()=>{if(S.ed&&S.ed.date!==new Date().toLocaleDateString('en-CA'))poll()},5*60000);
 })();
