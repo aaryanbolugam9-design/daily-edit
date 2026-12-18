@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e11);--ink:light-dark(#0b0b0c,#f3f2ef);--mute:light-dark(#5b5d63,#a3a6ad);--line:light-dark(#e3e3e6,#262830);--soft:light-dark(#f3f4f7,#16181d);--acc:#2140ff;
---ai:#2140ff;--fashion:#141414;--sneakers:#ff4a12;--fragrance:#b4245f;--watches:#7a6230;--serif:"Bodoni Moda",Didot,"Times New Roman",serif}
+--ai:#2140ff;--fashion:#141414;--sneakers:#ff4a12;--fragrance:#b4245f;--watches:#7a6230;--screen:#6b2fd6;--anime:#e0115f;--f1:#e10600;--serif:"Bodoni Moda",Didot,"Times New Roman",serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
@@ -220,7 +220,7 @@ window.onYouTubeIframeAPIReady=function(){window.ytReady=true;document.dispatchE
    <a class="brand" href="#home">The Daily <i>Edit</i></a>
    <div class="dateline" id="dateline"></div>
    <div class="tools">
-    <label class="search"><input id="q" type="search" placeholder="Search models, brands, watches…" aria-label="Search"></label>
+    <label class="search"><input id="q" type="search" placeholder="Search brands, films, anime, F1…" aria-label="Search"></label>
     <button class="btn icon" id="phone" title="Open on your phone" aria-label="Open on your phone"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></button>
     <button class="btn icon" id="theme" title="Light or dark" aria-label="Switch light or dark mode">◐</button>
     <button class="btn" id="refresh" title="Gather the newest stories now">Refresh</button>
@@ -241,7 +241,10 @@ const DESKS=[
  {id:'fashion',name:'Fashion',long:'Fashion & Luxury',blurb:'Collections, creative directors, campaigns and the business of luxury.',brands:['Dior','Chanel','Louis Vuitton','Gucci','Prada','Miu Miu','Balenciaga','Hermès','Saint Laurent','Bottega Veneta','Loewe','Valentino','Versace','Burberry','Fendi','Celine','Ganni','Moncler','The Row','Zara']},
  {id:'sneakers',name:'Sneakers',long:'Sneakers & Streetwear',blurb:'Drops, collaborations, release dates and what is selling out.',brands:['Nike','Jordan','adidas','New Balance','Asics','Puma','Converse','Vans','Salomon','Yeezy','Dunk','Air Max','Samba','Vomero','Travis Scott','Supreme']},
  {id:'fragrance',name:'Fragrance',long:'Fragrances & Perfumery',blurb:'New launches, niche houses, reviews and the noses behind them.',brands:['Creed','Tom Ford','Le Labo','Byredo','Kurkdjian','Parfums de Marly','Jo Malone','Guerlain','Xerjoff','Lattafa','YSL','Armani','Amouage','Initio','Kilian','Diptyque','Dior','Chanel','Vanilla','Oud']},
- {id:'watches',name:'Watches',long:'Watches & Horology',blurb:'Novelties, movements, limited editions, auctions and collectors.',brands:['Rolex','Omega','Patek Philippe','Audemars Piguet','Cartier','Tudor','Seiko','Grand Seiko','TAG Heuer','IWC','Breitling','Jaeger-LeCoultre','Vacheron Constantin','Richard Mille','Tissot','Swatch','Casio','Hublot','Longines','Zenith','Lange']}
+ {id:'watches',name:'Watches',long:'Watches & Horology',blurb:'Novelties, movements, limited editions, auctions and collectors.',brands:['Rolex','Omega','Patek Philippe','Audemars Piguet','Cartier','Tudor','Seiko','Grand Seiko','TAG Heuer','IWC','Breitling','Jaeger-LeCoultre','Vacheron Constantin','Richard Mille','Tissot','Swatch','Casio','Hublot','Longines','Zenith','Lange']},
+ {id:'screen',name:'Movies & Series',long:'Movies & Web Series',blurb:'Trailers, releases, box office and what to stream next, from Hollywood to Bollywood.',brands:['Netflix','Prime Video','Disney','HBO','Apple TV','Marvel','DC','Star Wars','Warner Bros','Universal','Sony','A24','Pixar','Bollywood','Shah Rukh Khan','Salman Khan','Box Office','Oscars','Trailer','Season']},
+ {id:'anime',name:'Anime',long:'Anime & Manga',blurb:'New seasons, trailers, simulcasts, studios and the manga behind them.',brands:['Crunchyroll','One Piece','Demon Slayer','Jujutsu Kaisen','Chainsaw Man','Solo Leveling','Naruto','Dragon Ball','Attack on Titan','My Hero Academia','Spy x Family','Frieren','Dandadan','Ghibli','MAPPA','Toho','Aniplex','Manga']},
+ {id:'f1',name:'Formula 1',long:'Formula 1',blurb:'Races, qualifying, drivers, teams and the technical fight, Formula 1 only.',brands:['Verstappen','Hamilton','Leclerc','Norris','Piastri','Russell','Antonelli','Alonso','Sainz','Ferrari','McLaren','Red Bull','Mercedes','Aston Martin','Williams','Alpine','Haas','Audi','Cadillac','FIA','Grand Prix']}
 ];
 const D=Object.fromEntries(DESKS.map(d=>[d.id,d]));
 const VIEWS=[['home','Home'],['shorts','Daily Shorts'],['sixty','60 Seconds'],['latest','Latest'],...DESKS.map(d=>[d.id,d.name]),['trending','Trending'],['brief','Brief'],['saved','Saved'],['interests','My Interests']];

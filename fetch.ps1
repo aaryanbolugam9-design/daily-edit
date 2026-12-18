@@ -44,12 +44,39 @@ $NEWS = @(
   @{ d='watches'; n='Fratello'; u='https://www.fratellowatches.com/feed/' }
   @{ d='watches'; n='aBlogtoWatch'; u='https://www.ablogtowatch.com/feed/' }
   @{ d='watches'; n='Worn & Wound'; u='https://wornandwound.com/feed/' }
+  # movies & web series (Hollywood, streaming and Indian cinema)
+  @{ d='screen'; n='Variety'; u='https://variety.com/v/film/feed/' }
+  @{ d='screen'; n='Variety'; u='https://variety.com/v/tv/feed/' }
+  @{ d='screen'; n='Deadline'; u='https://deadline.com/feed/' }
+  @{ d='screen'; n='The Hollywood Reporter'; u='https://www.hollywoodreporter.com/c/movies/feed/' }
+  @{ d='screen'; n='The Hollywood Reporter'; u='https://www.hollywoodreporter.com/c/tv/feed/' }
+  @{ d='screen'; n='Collider'; u='https://collider.com/feed/' }
+  @{ d='screen'; n='IndieWire'; u='https://www.indiewire.com/feed/' }
+  @{ d='screen'; n="What's on Netflix"; u='https://www.whats-on-netflix.com/feed/' }
+  @{ d='screen'; n='Bollywood Hungama'; u='https://www.bollywoodhungama.com/rss/news.xml' }
+  @{ d='screen'; n='Koimoi'; u='https://www.koimoi.com/feed/' }
+  # anime
+  @{ d='anime'; n='Crunchyroll News'; u='https://cr-news-api-service.prd.crunchyrollsvc.com/v1/en-US/rss' }
+  @{ d='anime'; n='Anime News Network'; u='https://www.animenewsnetwork.com/all/rss.xml?ann-edition=w' }
+  @{ d='anime'; n='Anime Corner'; u='https://animecorner.me/feed/' }
+  @{ d='anime'; n='Otaku USA'; u='https://otakuusamagazine.com/feed/' }
+  @{ d='anime'; n='MyAnimeList'; u='https://myanimelist.net/rss/news.xml' }
+  @{ d='anime'; n='CBR'; u='https://www.cbr.com/feed/category/anime/' }
+  # Formula 1 only
+  @{ d='f1'; n='Formula 1'; u='https://www.formula1.com/en/latest/all.xml' }
+  @{ d='f1'; n='BBC Sport'; u='https://feeds.bbci.co.uk/sport/formula1/rss.xml' }
+  @{ d='f1'; n='Autosport'; u='https://www.autosport.com/rss/f1/news/' }
+  @{ d='f1'; n='Motorsport.com'; u='https://www.motorsport.com/rss/f1/news/' }
+  @{ d='f1'; n='The Race'; u='https://www.the-race.com/formula-1/rss/' }
+  @{ d='f1'; n='PlanetF1'; u='https://www.planetf1.com/feed' }
+  @{ d='f1'; n='RaceFans'; u='https://www.racefans.net/feed/'; ft='\bF1\b|Formula 1|Formula One|Grand Prix|\bGP\b|Verstappen|Hamilton|Leclerc|Norris|Piastri|Russell|Alonso|Ferrari|McLaren|Red Bull|Mercedes|Aston Martin|Williams|Alpine|Haas|Sauber|Audi|Cadillac|Racing Bulls|FIA' }
 )
 # stories from general feeds that belong to another desk too
 $ROUTE = [ordered]@{
   fragrance = '\b(fragrances?|perfumes?|parfums?|colognes?|eau de)\b'
   watches   = '\b(rolex|omega|patek|audemars|tag heuer|cartier tank|grand seiko|wristwatch|timepiece|chronograph)\b'
   sneakers  = '\b(sneakers?|air jordan|jordan \d|dunk|yeezy|air max|new balance \d|samba|asics gel)\b'
+  anime     = '\b(anime|manga|crunchyroll|studio ghibli|ghibli|one piece|demon slayer|jujutsu kaisen|naruto|dragon ball|attack on titan|chainsaw man|solo leveling)\b'
 }
 $YT = @(
   @{ d='ai'; n='OpenAI'; id='UCXZCJLdBC09xxGZ6gcdrc6A' }
@@ -92,6 +119,29 @@ $YT = @(
   @{ d='watches'; n='OMEGA'; id='UCF0mZ8eOx3ie5yCErYRoT5A' }
   @{ d='watches'; n='Cartier'; id='UCu16y62LPCwTknfV5_7Zalg' }
   @{ d='watches'; n='TUDOR'; id='UCKbir32FH17L-yPJro_UmxQ' }
+  @{ d='screen'; n='Netflix'; id='UCWOA1ZGywLbqmigxE4Qlvuw' }
+  @{ d='screen'; n='Netflix India'; id='UCZSNzBgFub_WWil6TOTYwAg' }
+  @{ d='screen'; n='Prime Video'; id='UCQJWtTnAHhEG5w4uN0udnUQ' }
+  @{ d='screen'; n='Prime Video India'; id='UC4zWG9LccdWGUlF77LZ8toA' }
+  @{ d='screen'; n='HBO Max'; id='UCx-KWLTKlB83hDI6UKECtJQ' }
+  @{ d='screen'; n='Disney+'; id='UCIrgJInjLS2BhlHOMDW7v0g' }
+  @{ d='screen'; n='Apple TV'; id='UC1Myj674wRVXB9I4c6Hm5zA' }
+  @{ d='screen'; n='Marvel'; id='UCvC4D8onUfXzvjTOM-dBfEA' }
+  @{ d='screen'; n='Warner Bros.'; id='UCjmJDM5pRKbUlVIzDYYWb6g' }
+  @{ d='screen'; n='Universal Pictures'; id='UCq0OueAsdxH6b8nyAspwViw' }
+  @{ d='screen'; n='Sony Pictures'; id='UCz97F7dMxBNOfGYu3rx8aCw' }
+  @{ d='screen'; n='A24'; id='UCuPivVjnfNo4mb3Oog_frZg' }
+  @{ d='screen'; n='Rotten Tomatoes Trailers'; id='UCi8e0iOVk1fEOogdfu4YgfA' }
+  @{ d='anime'; n='Crunchyroll'; id='UC6pGDc4bFGD1_36IKv3FnYg' }
+  @{ d='anime'; n='Netflix Anime'; id='UCBSs9x2KzSLhyyA9IKyt4YA' }
+  @{ d='anime'; n='TOHO animation'; id='UC14Yc2Qv92DMuyNRlHvpo2Q' }
+  @{ d='anime'; n='Aniplex USA'; id='UCDb0peSmF5rLX7BvuTcJfCw' }
+  @{ d='anime'; n='Muse Asia'; id='UCGbshtvS9t-8CW11W7TooQg' }
+  @{ d='f1'; n='FORMULA 1'; id='UCB_qr75-ydFVKSF9Dmo6izg' }
+  @{ d='f1'; n='Sky Sports F1'; id='UC3kxJQ9RfaS5CKeYbbFMi4Q' }
+  @{ d='f1'; n='Oracle Red Bull Racing'; id='UCQIyqMWCdx1GBvbw_Yi6lEA' }
+  @{ d='f1'; n='Chain Bear'; id='UC7u-Dg0jb7g9s7XjmtJrtpg' }
+  @{ d='f1'; n='Driver61'; id='UCtbLA0YM6EpwUQhFUyPQU9Q'; f='\bF1\b|Formula 1|Formula One|Grand Prix' }
 )
 
 # ---------------- http ----------------
@@ -233,6 +283,7 @@ foreach ($s in $NEWS) {
   $ok++
   foreach ($it in $items) {
     if ($s.f -and ($it.title + ' ' + $it.summary) -notmatch $s.f) { continue }
+    if ($s.ft -and ($it.title -replace '\s\|\s[^|]*$', '') -notmatch $s.ft) { continue }   # headline must match (keeps the F1 desk F1-only)
     [void]$all.Add($it)
     foreach ($k in $ROUTE.Keys) {
       if ($k -ne $it.desk -and $it.title -match $ROUTE[$k]) { $c = [ordered]@{}; foreach ($p in $it.Keys) { $c[$p] = $it[$p] }; $c.desk = $k; [void]$all.Add($c) }
@@ -272,7 +323,7 @@ if ($og.Count -gt 3000) { $keep = @{}; foreach ($it in $all) { if ($og.ContainsK
 Write-Json $ogPath $og
 
 # ---------------- build edition ----------------
-$desks = 'ai','fashion','sneakers','fragrance','watches'
+$desks = 'ai','fashion','sneakers','fragrance','watches','screen','anime','f1'
 $now = [DateTime]::UtcNow
 $news = [ordered]@{}; $videos = [ordered]@{}
 foreach ($d in $desks) {
