@@ -2,7 +2,7 @@ name: Update The Daily Edit
 
 on:
   schedule:
-    - cron: '7,37 * * * *'   # every 30 minutes
+    - cron: '7,37 * * * *'   # backup timer: restarts the 30-minute chain if it ever stops
   workflow_dispatch:
   push:
     branches: [main]
@@ -88,5 +88,33 @@ jobs:
         with:
           path: site
 
-      - id: deploy
+      - id: deploy1
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+
+      # GitHub sometimes can't find the upload for a moment: wait and try again
+      - if: steps.deploy1.outcome == 'failure'
+        run: sleep 45
+
+      - id: deploy
+        if: steps.deploy1.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+
+  # GitHub's own timer often skips runs, so each update starts the next one 30 minutes after it began
+  next:
+    needs: [update, publish]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Wait, then start the next update
+        run: |
+          started=$(gh api "repos/$GH_REPO/actions/runs/${{ github.run_id }}" --jq .run_started_at)
+          wait=$(( $(date -d "$started" +%s) + 1800 - $(date +%s) ))
+          if [ "$wait" -gt 0 ]; then echo "Next update in $wait seconds"; sleep "$wait"; fi
+          gh workflow run update.yml --ref main
