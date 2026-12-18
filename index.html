@@ -392,8 +392,10 @@ async function share(it){const url=it.isVideo?'https://youtu.be/'+it.id:it.url;
 function pic(src,desk,label){
  return `<div class="ph" style="--c:var(--${desk})">${src?`<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer"${src.startsWith('data:')?'':` data-u="${esc(src)}"`}>`:''}<div class="fb">${esc(label||D[desk]?.name||'')}</div></div>`;
 }
-document.addEventListener('error',e=>{const im=e.target;if(!(im instanceof HTMLImageElement))return;if(!im.dataset.u){im.closest('.ph')?.classList.add('noimg');im.remove();return}
- if(((!FILE&&!STATIC)||(FILE&&S.status))&&!im.dataset.p&&!im.dataset.u.includes('i.ytimg.com')){im.dataset.p='1';im.src=API+'/img?u='+encodeURIComponent(im.dataset.u)}else{im.closest('.ph')?.classList.add('noimg');im.remove()}},true);
+const BAD=new Set();// pictures that would not load: the home page's top story skips them
+function imgFail(im){const u=im.dataset.u||im.getAttribute('src')||'';BAD.add(u);const lead=!!im.closest('.lead');im.closest('.ph')?.classList.add('noimg');im.remove();if(lead&&S.view==='home'&&BAD.size<12)render(true)}
+document.addEventListener('error',e=>{const im=e.target;if(!(im instanceof HTMLImageElement))return;if(!im.dataset.u){imgFail(im);return}
+ if(((!FILE&&!STATIC)||(FILE&&S.status))&&!im.dataset.p&&!im.dataset.u.includes('i.ytimg.com')){im.dataset.p='1';im.src=API+'/img?u='+encodeURIComponent(im.dataset.u)}else{imgFail(im)}},true);
 const saveBtn=k=>`<button class="save${isSaved(k)?' on':''}" data-save="${k}" aria-label="${isSaved(k)?'Remove from saved':'Save'}">${isSaved(k)?ICON.saved:ICON.save}</button>`;
 const meta=it=>`<div class="meta"><span class="cat ${it.desk}" style="--c:var(--${it.desk})">${esc(D[it.desk].name)}</span><span>${esc(it.isVideo?it.channel:it.source)}</span><span>${esc(ago(it.published))}</span></div>`;
 const card=it=>`<article class="card" data-open="${it.k}">${pic(it.image,it.desk)}${meta(it)}<h3>${esc(it.title)}</h3>${it.summary?`<p>${esc(it.summary)}</p>`:''}<div class="row"><span></span>${saveBtn(it.k)}</div></article>`;
@@ -409,7 +411,7 @@ function forYou(){if(!INTS.length)return[];const re=new RegExp('\\b('+INTS.map(s
 const V={
  home(){
   if(!NEWS.length)return empty('No stories yet.');
-  const withImg=NEWS.filter(n=>n.image);
+  const withImg=NEWS.filter(n=>n.image&&!BAD.has(n.image));
   const lead=withImg[0]||NEWS[0];
   const side=DESKS.map(d=>withImg.find(n=>n.desk===d.id&&n.k!==lead.k)).filter(Boolean).slice(0,5);
   const fy=forYou().slice(0,6);
