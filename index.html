@@ -55,6 +55,8 @@ header{background:var(--bar);backdrop-filter:saturate(180%) blur(20px);-webkit-b
 #nav a:hover{color:var(--ink)}
 #nav a.on{color:var(--ink);border-bottom-color:var(--acc)}
 #nav .dot{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+:root[data-theme=dark] #nav .dot[style*=fashion]{background:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #nav .dot[style*=fashion]{background:var(--ink)}}
 #nav .navh{display:none}
 @media(min-width:1100px){
  body{padding-left:260px}
@@ -222,7 +224,7 @@ h2{font-size:clamp(24px,2.6vw,30px);font-weight:800}
 .empty{padding:40px;text-align:center;color:var(--mute)}
 .empty b{color:var(--ink)}
 .note{font-size:13px;color:var(--mute)}
-.toast{position:fixed;left:50%;bottom:calc(24px + var(--tabh));translate:-50% 0;background:rgba(30,30,32,.92);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;font-size:14px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none;backdrop-filter:blur(10px)}
+.toast{position:fixed;left:50%;bottom:calc(24px + var(--tabh));translate:-50% 0;background:light-dark(rgba(30,30,32,.94),rgba(72,72,76,.96));color:#fff;padding:10px 18px;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 20px rgba(0,0,0,.25);border-radius:99px;font-weight:600;font-size:14px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none;backdrop-filter:blur(10px)}
 .toast.show{opacity:1}
 .newpill{position:fixed;left:50%;top:120px;translate:-50% 0;z-index:6;display:none;box-shadow:0 6px 20px rgba(229,36,59,.35)}
 .newpill.show{display:inline-flex}
@@ -270,7 +272,34 @@ h2{font-size:clamp(24px,2.6vw,30px);font-weight:800}
  .x{top:8px;right:8px}
  #rm{align-items:flex-end;padding:0}
  #rm .sheet{border-radius:20px 20px 0 0;max-height:92vh}
+ /* polish: date on its own line, title with the buttons beside it */
+ .top{grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:"date date date date" "brand phone theme refresh" "search search search search";column-gap:6px;align-items:center;padding-top:calc(10px + env(safe-area-inset-top))}
+ #phone{grid-area:phone}#theme{grid-area:theme}#refresh{grid-area:refresh}
+ #phone,#theme,#refresh{margin:0!important;justify-self:auto}
+ .dateline{font-size:12px}
+ /* sections already in the bottom bar are not repeated at the top */
+ #nav a[data-v=shorts],#nav a[data-v=sixty],#nav a[data-v=latest],#nav a[data-v=interests]{display:none}
+ #nav{gap:20px;margin:0 -16px;padding:2px 16px 10px;scroll-padding:0 16px}
+ /* filters: one row you can swipe */
+ .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:12px -16px;padding:2px 16px}
+ .chips::-webkit-scrollbar{display:none}
+ .chip{flex:none}
+ /* lists: source and time stay on one line */
+ .list .item .meta,.mini .meta{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;font-size:12px;gap:5px}
+ .list .item .meta span:last-child,.mini .meta span:last-child{overflow:hidden;text-overflow:ellipsis}
+ .list .item .meta span+span::before,.mini .meta span+span::before{margin-right:5px}
+ .list{padding:2px 14px}
+ .list .item{grid-template-columns:minmax(0,1fr) 84px 28px;gap:10px}
+ .list .item .save{width:28px;margin:-6px 0 0}
+ .sechead{margin-bottom:10px}
+ .card h3{font-size:19px}
 }
+/* inside the installed app the "open on your phone" button has no use */
+@media (display-mode:standalone){#phone{display:none!important}}
+/* pull to refresh */
+.ptr{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));translate:-50% -60px;z-index:40;width:36px;height:36px;border-radius:50%;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.15);display:grid;place-items:center;color:var(--acc);transition:translate .2s;pointer-events:none}
+.ptr.show{translate:-50% 0}
+.ptr .spin{width:18px;height:18px}
 </style>
 <script>
 (function(){var t=localStorage.getItem('de_theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t})();
@@ -389,8 +418,9 @@ async function share(it){const url=it.isVideo?'https://youtu.be/'+it.id:it.url;
 }
 
 /* ---------------- pieces ---------------- */
-function pic(src,desk,label){
- return `<div class="ph" style="--c:var(--${desk})">${src?`<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer"${src.startsWith('data:')?'':` data-u="${esc(src)}"`}>`:''}<div class="fb">${esc(label||D[desk]?.name||'')}</div></div>`;
+function slim(u){return u?u.replace(/(assets\.[a-z]+\.com\/photos\/[^/]+\/)master\/pass\//,'$1master/w_1000,c_limit/'):u}
+function pic(src,desk,label,eager){src=slim(src);
+ return `<div class="ph" style="--c:var(--${desk})">${src?`<img src="${esc(src)}" alt="" loading="${eager?'eager':'lazy'}" decoding="async" referrerpolicy="no-referrer"${src.startsWith('data:')?'':` data-u="${esc(src)}"`}>`:''}<div class="fb">${esc(label||D[desk]?.name||'')}</div></div>`;
 }
 const BAD=new Set();// pictures that would not load: the home page's top story skips them
 function imgFail(im){const u=im.dataset.u||im.getAttribute('src')||'';BAD.add(u);const lead=!!im.closest('.lead');im.closest('.ph')?.classList.add('noimg');im.remove();if(lead&&S.view==='home'&&BAD.size<12)render(true)}
@@ -411,11 +441,11 @@ function forYou(){if(!INTS.length)return[];const re=new RegExp('\\b('+INTS.map(s
 const V={
  home(){
   if(!NEWS.length)return empty('No stories yet.');
-  const withImg=NEWS.filter(n=>n.image&&!BAD.has(n.image));
+  const withImg=NEWS.filter(n=>n.image&&!BAD.has(slim(n.image)));
   const lead=withImg[0]||NEWS[0];
   const side=DESKS.map(d=>withImg.find(n=>n.desk===d.id&&n.k!==lead.k)).filter(Boolean).slice(0,5);
   const fy=forYou().slice(0,6);
-  let h=`<section class="hero"><article class="lead" data-open="${lead.k}">${pic(lead.image,lead.desk)}<h1>${esc(lead.title)}</h1>${lead.summary?`<p>${esc(lead.summary)}</p>`:''}${meta(lead)}</article><div class="side">${side.map(mini).join('')}</div></section>`;
+  let h=`<section class="hero"><article class="lead" data-open="${lead.k}">${pic(lead.image,lead.desk,'',true)}<h1>${esc(lead.title)}</h1>${lead.summary?`<p>${esc(lead.summary)}</p>`:''}${meta(lead)}</article><div class="side">${side.map(mini).join('')}</div></section>`;
   h+=`<div class="promo" data-go="sixty"><div class="ring">60</div><div><b>Today in 60 seconds</b><div style="opacity:.75;font-size:14px">The day's biggest stories in one minute, with pictures and narration.</div></div><span class="btn solid" style="background:var(--bg);color:var(--ink)">Play</span></div>`;
   const sh=shortsList('all').slice(0,16);
   if(sh.length)h+=`<section class="sec"><div class="sechead"><h2>The Daily Shorts</h2><a href="#shorts">Open the Shorts feed →</a></div>${vrow(sh,'home-shorts')}</section>`;
@@ -503,7 +533,7 @@ function chipsRow(){return `<div class="chips">${[['all','All desks'],...DESKS.m
 
 /* ---------------- render & routing ---------------- */
 function navHtml(){
- const a=([id,n])=>`<a href="#${id}" class="${S.view===id?'on':''}">${D[id]?`<span class="dot" style="--c:var(--${id})"></span>`:''}${esc(n)}</a>`;
+ const a=([id,n])=>`<a href="#${id}" data-v="${id}" class="${S.view===id?'on':''}">${D[id]?`<span class="dot" style="--c:var(--${id})"></span>`:''}${esc(n)}</a>`;
  const top=VIEWS.filter(([id])=>!D[id]&&!['trending','brief','saved','interests'].includes(id)),more=VIEWS.filter(([id])=>['trending','brief','saved','interests'].includes(id));
  return `<span class="navh">Read &amp; watch</span>${top.map(a).join('')}<span class="navh">Sections</span>${DESKS.map(d=>a([d.id,d.name])).join('')}<span class="navh">Yours</span>${more.map(a).join('')}`;
 }
@@ -726,7 +756,7 @@ async function poll(){
  const ed=S.ed;
  if(S.status&&!S.status.running&&S.status.finishedAt&&(!ed||S.status.finishedAt>(S.seenFinish||''))){S.seenFinish=S.status.finishedAt;await loadEdition()}
 }
-async function askRefresh(quiet){if(STATIC){await poll();if(!quiet)toast(S.ed?.updated?'You have the newest stories, gathered '+agoMin(S.ed.updated)+'.':'You have the newest stories.');return true}try{const r=await fetch(API+'/api/refresh',{method:'POST'});if(!r.ok)throw 0;if(!quiet)toast('Gathering the newest stories…');S.status={...(S.status||{}),running:true};dateline();fastPoll();return true}catch{if(!quiet)toast('The Daily Edit app is not running on this computer');return false}}
+async function askRefresh(quiet){if(STATIC){await poll();if(!quiet)toast(S.ed?.updated?'Up to date · gathered '+agoMin(S.ed.updated):'Up to date');return true}try{const r=await fetch(API+'/api/refresh',{method:'POST'});if(!r.ok)throw 0;if(!quiet)toast('Gathering the newest stories…');S.status={...(S.status||{}),running:true};dateline();fastPoll();return true}catch{if(!quiet)toast('The Daily Edit app is not running on this computer');return false}}
 $('refresh').onclick=()=>askRefresh(false);
 $('phone').onclick=async()=>{
  let info=null;if(!STATIC)try{info=await getJSON(API+'/api/phone')}catch{}
@@ -744,6 +774,19 @@ $('phone').onclick=async()=>{
 };
 function fastPoll(n=0){setTimeout(async()=>{await poll();if(S.status?.running&&n<60)fastPoll(n+1)},3000)}
 $('newpill').onclick=()=>{$('newpill').classList.remove('show');render(true)};
+// tapping the tab you are already on goes back to the top, like a phone app
+$('tabs').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.classList.contains('on')&&location.hash.slice(1)===a.dataset.tab){e.preventDefault();scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{if(scrollY>5)scrollTo(0,0)},700)}});
+// pull down at the top of the page to check for the newest stories
+(()=>{const ind=document.createElement('div');ind.className='ptr';ind.innerHTML='<span class="spin"></span>';document.body.appendChild(ind);
+ let y0=null,pulled=false,busy=false;
+ addEventListener('touchstart',e=>{y0=(scrollY<=0&&!document.querySelector('.modal.show')&&S.view!=='shorts')?e.touches[0].clientY:null;pulled=false},{passive:true});
+ addEventListener('touchmove',e=>{if(y0===null||busy)return;const d=e.touches[0].clientY-y0;pulled=d>80;ind.classList.toggle('show',d>40)},{passive:true});
+ addEventListener('touchend',async()=>{if(y0===null||busy)return;y0=null;if(!pulled){ind.classList.remove('show');return}
+  busy=true;ind.classList.add('show');const before=S.ed?.updated;
+  try{await askRefresh(true);await poll();dateline()}catch{}
+  ind.classList.remove('show');busy=false;
+  toast(S.ed?.updated&&S.ed.updated!==before?'New stories loaded':'Up to date'+(S.ed?.updated?' · gathered '+agoMin(S.ed.updated):''))});
+})();
 async function loadArchive(){if(FILE&&!S.status)return;try{S.archive=arr(await getJSON(api('/api/archive'))).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x));if(S.view==='brief')render(true)}catch{}}
 async function loadDay(day){try{const ed=await getJSON(api('/api/archive/'+day));S.briefEd=day===S.ed?.date?null:ed;render(true)}catch{toast('That day is not available')}}
 
