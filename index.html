@@ -804,7 +804,12 @@ route();
  const freshen=()=>{if(!STATIC&&S.status&&!S.status.running&&S.ed?.updated&&Date.now()-Date.parse(S.ed.updated)>2*6e4)askRefresh(true)};freshen();
  setInterval(()=>{poll();dateline()},60000);
  // every time the app is opened again (from the home screen, the app switcher or another tab), check for news at once
- let lastWake=0;const wake=()=>{if(document.visibilityState!=='visible'||Date.now()-lastWake<5000)return;lastWake=Date.now();poll().then(()=>{dateline();freshen()}).catch(()=>{})};
+ // coming back to the app after a while: show a small spinner while it checks, then say what is new
+ let lastWake=0,hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hiddenAt=Date.now()});
+ const wake=()=>{if(document.visibilityState!=='visible'||Date.now()-lastWake<5000)return;lastWake=Date.now();
+  const away=hiddenAt&&Date.now()-hiddenAt>60000,ind=document.querySelector('.ptr'),before=new Set(NEWS.map(n=>n.k)),was=S.ed?.updated;
+  if(away&&ind)ind.classList.add('show');
+  poll().then(()=>{dateline();freshen();if(away&&S.ed?.updated&&S.ed.updated!==was){const n=NEWS.filter(x=>!before.has(x.k)).length;toast(n?n+' new '+(n===1?'story':'stories'):'News updated')}}).catch(()=>{}).finally(()=>{ind?.classList.remove('show');hiddenAt=0})};
  document.addEventListener('visibilitychange',wake);addEventListener('pageshow',wake);addEventListener('focus',wake);addEventListener('online',wake);
  // midnight: a new day means a new edition, the server gathers it by itself
  setInterval(()=>{if(S.ed&&S.ed.date!==new Date().toLocaleDateString('en-CA'))poll()},5*60000);
