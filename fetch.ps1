@@ -291,12 +291,100 @@ foreach ($s in $NEWS) {
   }
 }
 $vids = New-Object System.Collections.ArrayList
+$ytMissing = New-Object System.Collections.ArrayList
 for ($i = 0; $i -lt $YT.Count; $i++) {
   $u = $ytUrls[$i]
-  if (-not $ytText.ContainsKey($u)) { [void]$failed.Add('YouTube: ' + $YT[$i].n); continue }
+  $got = @(); if ($ytText.ContainsKey($u)) { $got = @(Parse-Videos $ytText[$u] $YT[$i]) }
+  if ($got.Count -eq 0) { [void]$ytMissing.Add($YT[$i]); continue }
   $ok++
-  foreach ($v in (Parse-Videos $ytText[$u] $YT[$i])) { [void]$vids.Add($v) }
+  foreach ($v in $got) { [void]$vids.Add($v) }
 }
+
+# YouTube's feeds are sometimes down for days: read the channel's own Videos and Shorts pages instead
+function Age-ToDate([string]$t, [DateTime]$now) {
+  $m = [regex]::Match($t, '(\d+)\s+(second|minute|hour|day|week|month|year)s?\s+ago')
+  if (-not $m.Success) { return $null }
+  $n = [int]$m.Groups[1].Value
+  $d = switch ($m.Groups[2].Value) { 'second' { $now.AddSeconds(-$n) } 'minute' { $now.AddMinutes(-$n) } 'hour' { $now.AddHours(-$n) } 'day' { $now.AddDays(-$n) } 'week' { $now.AddDays(-7 * $n) } 'month' { $now.AddDays(-30 * $n) } default { $now.AddDays(-365 * $n) } }
+  $d.ToString('yyyy-MM-ddTHH:mm:ssZ')
+}
+function Json-Text([string]$s) { try { ('"' + $s + '"' | ConvertFrom-Json) } catch { $s } }
+function Parse-ChannelPage([string]$h, $ch, [bool]$shorts) {
+  $out = New-Object System.Collections.ArrayList
+  $now = [DateTime]::UtcNow
+  if ($shorts) {
+    $ms = [regex]::Matches($h, '"shortsLockupViewModel":\{"entityId":"shorts-shelf-item-([\w-]{11})","accessibilityText":"((?:[^"\\]|\\.)*)"')
+    $i = 0
+    foreach ($m in $ms) {
+      $title = Json-Text $m.Groups[2].Value
+      $title = Clean-Text ($title -replace ',\s*[\d.,]+\s*(thousand|million|billion)?\s*views?\s*-\s*play Short\s*$', '' -replace '\s*-\s*play Short\s*$', '') 200
+      if (-not $title -or ($ch.f -and $title -notmatch $ch.f)) { $i++; continue }
+      # the Shorts page shows no dates; it lists newest first, so estimate (the first date seen is kept in the saved shelf)
+      [void]$out.Add([ordered]@{ id = $m.Groups[1].Value; title = $title; channel = $ch.n; desk = $ch.d; published = $now.AddHours(-12 * $i).ToString('yyyy-MM-ddTHH:mm:ssZ'); short = $true; views = 0; summary = ''; est = $true })
+      $i++; if ($i -ge 20) { break }
+    }
+  } else {
+    $starts = @([regex]::Matches($h, '"lockupViewModel":\{"contentImage"') | ForEach-Object { $_.Index })
+    for ($k = 0; $k -lt $starts.Count -and $k -lt 20; $k++) {
+      $end = if ($k + 1 -lt $starts.Count) { $starts[$k + 1] } else { [Math]::Min($h.Length, $starts[$k] + 20000) }
+      $c = $h.Substring($starts[$k], $end - $starts[$k])
+      $id = [regex]::Match($c, 'i\.ytimg\.com/vi/([\w-]{11})/').Groups[1].Value
+      $tm = [regex]::Match($c, '"lockupMetadataViewModel":\{"title":\{"content":"((?:[^"\\]|\\.)*)"')
+      if (-not $id -or -not $tm.Success) { continue }
+      $title = Clean-Text (Json-Text $tm.Groups[1].Value) 200
+      if ($ch.f -and $title -notmatch $ch.f) { continue }
+      $age = [regex]::Match($c, '"(?:content|accessibilityLabel)":"(?:Streamed\s+)?(\d+\s+(?:second|minute|hour|day|week|month|year)s?\s+ago)"').Groups[1].Value
+      $pub = Age-ToDate $age $now
+      if (-not $pub) { continue }   # live or scheduled
+      $views = 0; $vm = [regex]::Match($c, '"(?:content|accessibilityLabel)":"([\d.,]+)\s*([KMB]?)\s+views"'); $vw = [regex]::Match($c, '"accessibilityLabel":"([\d.,]+)\s+(thousand|million|billion)\s+views"')
+      if ($vw.Success) { $views = [int64]([double]($vw.Groups[1].Value -replace ',','') * @{ thousand = 1e3; million = 1e6; billion = 1e9 }[$vw.Groups[2].Value]) }
+      if (-not $views -and $vm.Success) { $num = 0.0; [double]::TryParse(($vm.Groups[1].Value -replace ',', ''), [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$num) | Out-Null; $mul = @{ '' = 1; 'K' = 1e3; 'M' = 1e6; 'B' = 1e9 }[$vm.Groups[2].Value]; $views = [int64]($num * $mul) }
+      [void]$out.Add([ordered]@{ id = $id; title = $title; channel = $ch.n; desk = $ch.d; published = $pub; short = $false; views = $views; summary = '' })
+    }
+  }
+  $out
+}
+if ($ytMissing.Count) {
+  $pageUrls = New-Object System.Collections.ArrayList
+  foreach ($ch in $ytMissing) { [void]$pageUrls.Add("https://www.youtube.com/channel/$($ch.id)/videos"); [void]$pageUrls.Add("https://www.youtube.com/channel/$($ch.id)/shorts") }
+  $pageText = @{}
+  for ($b = 0; $b -lt $pageUrls.Count; $b += 24) {   # in small batches: each page is large
+    $part = Get-Many @($pageUrls[$b..([Math]::Min($b + 23, $pageUrls.Count - 1))])
+    foreach ($key in $part.Keys) { $pageText[$key] = $part[$key] }
+  }
+  foreach ($ch in $ytMissing) {
+    $got = New-Object System.Collections.ArrayList
+    $vu = "https://www.youtube.com/channel/$($ch.id)/videos"; $su = "https://www.youtube.com/channel/$($ch.id)/shorts"
+    if ($pageText.ContainsKey($vu)) { foreach ($v in (Parse-ChannelPage $pageText[$vu] $ch $false)) { [void]$got.Add($v) } }
+    if ($pageText.ContainsKey($su)) { foreach ($v in (Parse-ChannelPage $pageText[$su] $ch $true)) { [void]$got.Add($v) } }
+    if ($got.Count -eq 0) { [void]$failed.Add('YouTube: ' + $ch.n); continue }
+    $ok++
+    foreach ($v in $got) { [void]$vids.Add($v) }
+  }
+}
+
+# saved video shelf: videos found earlier stay for 45 days, so a bad hour on YouTube never empties the shelves
+$vcPath = Join-Path $dataDir 'videos-cache.json'
+$vc = [ordered]@{}
+if (Test-Path $vcPath) { try { foreach ($p in (Get-Content -Raw -Encoding UTF8 $vcPath | ConvertFrom-Json).PSObject.Properties) { $o = [ordered]@{}; foreach ($q in $p.Value.PSObject.Properties) { $o[$q.Name] = $q.Value }; $vc[$p.Name] = $o } } catch {} }
+$keepFrom = [DateTime]::UtcNow.AddDays(-45).ToString('yyyy-MM-ddTHH:mm:ssZ')
+$deskOf = @{}; foreach ($ch in $YT) { $deskOf[$ch.n] = $ch.d }
+foreach ($v in $vids) {
+  $key = $v.id + '|' + $v.desk
+  if ($v.est -and $vc.Contains($key) -and $vc[$key].published) { $v.published = $vc[$key].published }   # estimated date: keep the first one seen
+  $vc[$key] = $v
+}
+$have = @{}; foreach ($v in $vids) { $have[$v.id + '|' + $v.desk] = 1 }
+$fresh = [ordered]@{}
+foreach ($key in @($vc.Keys)) {
+  $v = $vc[$key]
+  if (-not $v.published -or $v.published -lt $keepFrom) { continue }
+  if ($deskOf.ContainsKey($v.channel) -and $deskOf[$v.channel] -ne $v.desk) { continue }   # channel was moved or removed
+  if (-not $deskOf.ContainsKey($v.channel)) { continue }
+  $fresh[$key] = $v
+  if (-not $have.ContainsKey($key)) { [void]$vids.Add($v) }
+}
+Write-Json $vcPath $fresh
 
 # pictures for stories whose feed had none: read the article's share image (cached)
 $ogPath = Join-Path $dataDir 'og-cache.json'
@@ -334,7 +422,11 @@ foreach ($d in $desks) {
   } | Select-Object -First 40)
   $news[$d] = $list
   $vs = @{}
-  $videos[$d] = @($vids | Where-Object { $_.desk -eq $d -and $_.published -and $_.published -ge $now.AddDays(-45).ToString('yyyy-MM-ddTHH:mm:ssZ') } | Sort-Object published -Descending | Where-Object { if ($vs.ContainsKey($_.id)) { $false } else { $vs[$_.id] = 1; $true } } | Select-Object -First 40)
+  $pool = @($vids | Where-Object { $_.desk -eq $d -and $_.published -and $_.published -ge $now.AddDays(-45).ToString('yyyy-MM-ddTHH:mm:ssZ') } | Sort-Object { $_.published } -Descending | Where-Object { if ($vs.ContainsKey($_.id)) { $false } else { $vs[$_.id] = 1; $true } })
+  # a fair mix: up to 24 regular videos, Shorts fill the rest of the 40
+  $long = @($pool | Where-Object { -not $_.short } | Select-Object -First 24)
+  $sh = @($pool | Where-Object { $_.short } | Select-Object -First (40 - $long.Count))
+  $videos[$d] = @(@($long) + @($sh) | Sort-Object { $_.published } -Descending)
 }
 $localDay = (Get-Date).ToString('yyyy-MM-dd')
 $edition = [ordered]@{
