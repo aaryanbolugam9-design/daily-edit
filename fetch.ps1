@@ -363,6 +363,16 @@ if ($ytMissing.Count) {
   }
 }
 
+# on this computer some sources can't be reached: also take what the website (gathered on GitHub) already has
+if ($env:GITHUB_ACTIONS -ne 'true') {
+  try {
+    $siteTxt = $client.GetStringAsync('https://aaryanbolugam9-design.github.io/daily-edit/edition.json?t=' + [DateTime]::UtcNow.Ticks).Result
+    $siteEd = $siteTxt | ConvertFrom-Json
+    foreach ($d in $siteEd.news.PSObject.Properties) { foreach ($it in @($d.Value)) { $o = [ordered]@{}; foreach ($q in $it.PSObject.Properties) { $o[$q.Name] = $q.Value }; $o.desk = $d.Name; [void]$all.Add($o) } }
+    foreach ($d in $siteEd.videos.PSObject.Properties) { foreach ($it in @($d.Value)) { $o = [ordered]@{}; foreach ($q in $it.PSObject.Properties) { $o[$q.Name] = $q.Value }; $o.desk = $d.Name; [void]$vids.Add($o) } }
+  } catch {}
+}
+
 # saved video shelf: videos found earlier stay for 45 days, so a bad hour on YouTube never empties the shelves
 $vcPath = Join-Path $dataDir 'videos-cache.json'
 $vc = [ordered]@{}

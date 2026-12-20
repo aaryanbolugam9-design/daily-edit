@@ -702,9 +702,10 @@ async function loadEdition(){
   return true;
  }catch(e){if(location.protocol==='file:'||(e&&e.name==='TypeError'))S.offline=true;if(!S.ed)render();return false}
 }
+function agoMin(t){const m=Math.max(0,Math.round((Date.now()-Date.parse(t))/6e4));return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(t).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}
 function dateline(){
  const ed=S.ed;const st=S.status;
- const up=ed?.updated?new Date(ed.updated).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'';
+ const up=ed?.updated?agoMin(ed.updated):'';
  $('dateline').innerHTML=esc(new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}))+(up?`<span class="up"> · Updated ${esc(up)}</span>`:'')+(st?.running?'<span class="up"> · <span class="spin" style="width:11px;height:11px"></span> updating</span>':'')+(ed?`<span class="cnt"> · ${NEWS.length} stories · ${VIDS.length} videos</span>`:'');
  $('refresh').disabled=!!st?.running;
  if(FILE&&!st&&ed?.updated){const u=new Date(ed.updated);$('dateline').innerHTML=esc(u.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}))+' · Saved edition from '+esc(u.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}))+` · ${NEWS.length} stories · ${VIDS.length} videos`}
@@ -725,7 +726,7 @@ async function poll(){
  const ed=S.ed;
  if(S.status&&!S.status.running&&S.status.finishedAt&&(!ed||S.status.finishedAt>(S.seenFinish||''))){S.seenFinish=S.status.finishedAt;await loadEdition()}
 }
-async function askRefresh(quiet){if(STATIC){await poll();if(!quiet)toast('You have the latest edition. New stories arrive every 30 minutes.');return true}try{const r=await fetch(API+'/api/refresh',{method:'POST'});if(!r.ok)throw 0;if(!quiet)toast('Gathering the newest stories…');S.status={...(S.status||{}),running:true};dateline();fastPoll();return true}catch{if(!quiet)toast('The Daily Edit app is not running on this computer');return false}}
+async function askRefresh(quiet){if(STATIC){await poll();if(!quiet)toast(S.ed?.updated?'You have the newest stories, gathered '+agoMin(S.ed.updated)+'.':'You have the newest stories.');return true}try{const r=await fetch(API+'/api/refresh',{method:'POST'});if(!r.ok)throw 0;if(!quiet)toast('Gathering the newest stories…');S.status={...(S.status||{}),running:true};dateline();fastPoll();return true}catch{if(!quiet)toast('The Daily Edit app is not running on this computer');return false}}
 $('refresh').onclick=()=>askRefresh(false);
 $('phone').onclick=async()=>{
  let info=null;if(!STATIC)try{info=await getJSON(API+'/api/phone')}catch{}
@@ -756,11 +757,11 @@ route();
  if(FILE)for(let i=0;i<24&&!S.status;i++){await new Promise(r=>setTimeout(r,5000));await poll()}// the app may still be starting after sign-in
  if(!S.ed)await loadEdition();
  if(!S.ed)fastPoll();
- // fresh every time it opens: if the edition is more than 15 minutes old, gather the news now
- if(!STATIC&&S.status&&!S.status.running&&S.ed?.updated&&Date.now()-Date.parse(S.ed.updated)>15*6e4)askRefresh(true);
- setInterval(()=>{poll();if(S.view==='home'||S.view==='latest')dateline()},60000);
+ // fresh every time it opens: gather the news now (unless it was gathered in the last 2 minutes)
+ const freshen=()=>{if(!STATIC&&S.status&&!S.status.running&&S.ed?.updated&&Date.now()-Date.parse(S.ed.updated)>2*6e4)askRefresh(true)};freshen();
+ setInterval(()=>{poll();dateline()},60000);
  // every time the app is opened again (from the home screen, the app switcher or another tab), check for news at once
- let lastWake=0;const wake=()=>{if(document.visibilityState!=='visible'||Date.now()-lastWake<5000)return;lastWake=Date.now();poll().then(dateline).catch(()=>{})};
+ let lastWake=0;const wake=()=>{if(document.visibilityState!=='visible'||Date.now()-lastWake<5000)return;lastWake=Date.now();poll().then(()=>{dateline();freshen()}).catch(()=>{})};
  document.addEventListener('visibilitychange',wake);addEventListener('pageshow',wake);addEventListener('focus',wake);addEventListener('online',wake);
  // midnight: a new day means a new edition, the server gathers it by itself
  setInterval(()=>{if(S.ed&&S.ed.date!==new Date().toLocaleDateString('en-CA'))poll()},5*60000);
