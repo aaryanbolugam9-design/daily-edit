@@ -236,18 +236,12 @@ $YT = @(
   @{ d='sneakers'; n='Reebok'; id='UCLhK4_HF-LEtBC71LYL2Z4g' }
   @{ d='sneakers'; n='StockX'; id='UC8i2VloWFKMugidh9rCUAoA' }
   @{ d='sneakers'; n='WearTesters'; id='UCUAzh982ZbDziKIL8MxGmVA' }
-  @{ d='sneakers'; n='KicksOnFire'; id='UC2vfx4_-kJAxxpBF4GmTGUg' }
   @{ d='sneakers'; n='Complex'; id='UCE_--R1P5-kfBzHTca0dsnw'; f='sneaker|kicks|shoe|Jordan|Nike|adidas|Yeezy|New Balance|Sneaker Shopping' }
   @{ d='fragrance'; n='Creed'; id='UCP-tFf_VMQzhyeKMONL1KvQ' }
   @{ d='fragrance'; n='Xerjoff'; id='UCDH1QBrumMg8FCgBOIo0SIA' }
   @{ d='fragrance'; n='Initio'; id='UCDDYNMcESBLw0bi8b8gw3Zw' }
-  @{ d='fragrance'; n='Kilian Paris'; id='UC_avdPbEXcUEKUJSpcVjqdA' }
   @{ d='fragrance'; n='Armani beauty'; id='UCvhFrIsIyxsEqJY62y3DTKA'; f='fragrance|perfume|parfum|cologne|scent|Acqua di Gi|Code|Stronger With You|My Way|\bSi\b|eau de' }
-  @{ d='fragrance'; n='Dave Fragrance'; id='UCFH_Hpv51SYa62tNinooizQ' }
-  @{ d='fragrance'; n='EricTheFragranceGuy'; id='UCPxz4VsygHMNvxdtEMQzq2Q' }
-  @{ d='fragrance'; n='The Scent Critic'; id='UCyCb6HKZ7pb3xtloznbwOmA' }
   @{ d='fragrance'; n='FragranceKnowledge'; id='UCzH0Tal9pApj-F6KSGZHo4Q' }
-  @{ d='fragrance'; n='Scent Stories'; id='UC1H6ENLY8OroboxWDwyrQOA' }
   @{ d='watches'; n='Audemars Piguet'; id='UCuCNy9Ct3IINVi3LNMpMPYg' }
   @{ d='watches'; n='TAG Heuer'; id='UC-Qw-apJGylZ6g3BWn0GyWQ' }
   @{ d='watches'; n='Breitling'; id='UCfcsSUASXXTmMeKvUjrDGGg' }
@@ -255,7 +249,6 @@ $YT = @(
   @{ d='watches'; n='Jaeger-LeCoultre'; id='UCWURhzKt-_FjZ9XSMPWJrhA' }
   @{ d='watches'; n='Vacheron Constantin'; id='UCBmS9CL1sxoPcxKJ-2HL_lg' }
   @{ d='watches'; n='Hublot'; id='UCFnJCBumZ6y7lVOFTh8QpIw' }
-  @{ d='watches'; n='Panerai'; id='UCqnJ9jYUBLdYSezxCyKMEpA' }
   @{ d='watches'; n='Nico Leonard'; id='UCXPXfAAo-yV6Y-0PZecwBLw' }
   @{ d='watches'; n='Bark and Jack'; id='UCvIIb5YF8sUnm1D62jCvVVw' }
   @{ d='watches'; n='Time+Tide'; id='UCiFuEiM9ykfiJpzd6mW6ZlA' }
@@ -283,14 +276,11 @@ $YT = @(
   @{ d='anime'; n='GUNDAM CHANNEL'; id='UCejtUitnpnf8Be-v5NuDSLw' }
   @{ d='anime'; n='Toei Animation'; id='UCQYYekTKCb1y12sas08T6gQ' }
   @{ d='anime'; n="Mother's Basement"; id='UCBs2Y3i14e1NWQxOGliatmg' }
-  @{ d='anime'; n='ANIME TIMES'; id='UC0RQt2OcUFOcmdYe6V7gZlw' }
-  @{ d='anime'; n='Anime Corner'; id='UCU4HKfjTBFLeEg8Wbniqilg' }
   @{ d='f1'; n='Mercedes-AMG F1'; id='UC7_VGkwCoKfqh1eZEkzey3A' }
   @{ d='f1'; n='Aston Martin F1'; id='UC8pLH6_Dz4QwKYE-dtcaxeg' }
   @{ d='f1'; n='Haas F1 Team'; id='UCaGImPpcZdJ_8Iu20lCbHHw' }
   @{ d='f1'; n='Racing Bulls'; id='UCU56G7ZKkB7xkua6EhMz5dg' }
   @{ d='f1'; n='BWT Alpine F1'; id='UC-GGj2kuWcNg5tYIpSs3Cxg' }
-  @{ d='f1'; n='Cadillac F1'; id='UC6JSyM-CnbPfr1S5O11bOhQ' }
   @{ d='f1'; n='Peter Windsor'; id='UCPwy2q7BNjdLYu1kM_OEJVw' }
 )
 
@@ -623,8 +613,16 @@ foreach ($d in $desks) {
   $vs = @{}
   $pool = @($vids | Where-Object { $_.desk -eq $d -and $_.published -and $_.published -ge $now.AddDays(-45).ToString('yyyy-MM-ddTHH:mm:ssZ') } | Sort-Object { $_.published } -Descending | Where-Object { if ($vs.ContainsKey($_.id)) { $false } else { $vs[$_.id] = 1; $true } })
   # a fair mix: up to 36 regular videos, Shorts fill the rest of the 60
-  $long = @($pool | Where-Object { -not $_.short } | Select-Object -First 36)
-  $sh = @($pool | Where-Object { $_.short } | Select-Object -First (60 - $long.Count))
+  # each channel gets a fair share first (newest first), then the rest fill by date
+  function Fair-Pick($items, [int]$max, [int]$cap) {
+    $per = @{}; $pick = New-Object System.Collections.ArrayList; $rest = New-Object System.Collections.ArrayList
+    foreach ($v in $items) { if ([int]$per[$v.channel] -lt $cap) { $per[$v.channel] = 1 + [int]$per[$v.channel]; [void]$pick.Add($v) } else { [void]$rest.Add($v) } }
+    foreach ($v in $rest) { if ($pick.Count -ge $max) { break }; [void]$pick.Add($v) }
+    @($pick | Sort-Object { $_.published } -Descending | Select-Object -First $max)
+  }
+  $longPool = @($pool | Where-Object { -not $_.short }); $shortPool = @($pool | Where-Object { $_.short })
+  $long = @(Fair-Pick $longPool 36 ([Math]::Max(2, [Math]::Ceiling(36 / [Math]::Max(1, @($longPool | ForEach-Object { $_.channel } | Select-Object -Unique).Count)))))
+  $sh = @(Fair-Pick $shortPool (60 - $long.Count) ([Math]::Max(2, [Math]::Ceiling(24 / [Math]::Max(1, @($shortPool | ForEach-Object { $_.channel } | Select-Object -Unique).Count)))))
   $videos[$d] = @(@($long) + @($sh) | Sort-Object { $_.published } -Descending)
 }
 $localDay = (Get-Date).ToString('yyyy-MM-dd')
