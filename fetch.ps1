@@ -200,6 +200,98 @@ $YT = @(
   @{ d='f1'; n='Oracle Red Bull Racing'; id='UCQIyqMWCdx1GBvbw_Yi6lEA' }
   @{ d='f1'; n='Chain Bear'; id='UC7u-Dg0jb7g9s7XjmtJrtpg' }
   @{ d='f1'; n='Driver61'; id='UCtbLA0YM6EpwUQhFUyPQU9Q'; f='\bF1\b|Formula 1|Formula One|Grand Prix' }
+  # ---- more channels for every section ----
+  @{ d='ai'; n='NVIDIA'; id='UCHuiy8bXnmK5nisYHUd1J5g' }
+  @{ d='ai'; n='Google'; id='UCK8sQmJBp8GCxrOtXWBpyEA'; f='\bAI\b|GPT|Gemini|Claude|Copilot|LLM|agent|model|robot|DeepMind|neural|machine learning' }
+  @{ d='ai'; n='Microsoft'; id='UCFtEEv80fQVKkD4h1PF-Xqw'; f='\bAI\b|GPT|Gemini|Claude|Copilot|LLM|agent|model|robot|DeepMind|neural|machine learning' }
+  @{ d='ai'; n='Meta AI'; id='UCh6InhosKmD_Fofs9XJdz6Q' }
+  @{ d='ai'; n='Hugging Face'; id='UCHlNU7kIZhRgSbhHvFoy72w' }
+  @{ d='ai'; n='Fireship'; id='UCsBjURrPoezykLs9EqgamOA'; f='\bAI\b|GPT|Gemini|Claude|Copilot|LLM|agent|model|robot|DeepMind|neural|machine learning' }
+  @{ d='ai'; n='ColdFusion'; id='UC4QZ_LsYcvcq7qOsOhpAX4A'; f='\bAI\b|GPT|Gemini|Claude|Copilot|LLM|agent|model|robot|DeepMind|neural|machine learning' }
+  @{ d='ai'; n='TheAIGRID'; id='UCbY9xX3_jW5c2fjlZVBI4cg' }
+  @{ d='ai'; n='Matthew Berman'; id='UCawZsQWqfGSbCI5yjkdVkTA' }
+  @{ d='ai'; n='Wes Roth'; id='UCqcbQf6yw5KzRoDDcZ_wBSw' }
+  @{ d='ai'; n='bycloud'; id='UCgfe2ooZD3VJPB6aJAnuQng' }
+  @{ d='ai'; n='sentdex'; id='UCfzlCWGWYyIQ0aLC5w48gBQ' }
+  @{ d='ai'; n='All About AI'; id='UCR9j1jqqB5Rse69wjUnbYwA' }
+  @{ d='ai'; n='David Ondrej'; id='UCPGrgwfbkjTIgPoOh2q1BAg' }
+  @{ d='ai'; n='Y Combinator'; id='UCcefcZRL2oaA_uBNeo5UOWg'; f='\bAI\b|GPT|Gemini|Claude|Copilot|LLM|agent|model|robot|DeepMind|neural|machine learning' }
+  @{ d='fashion'; n='Hermès'; id='UCmFOnqrNg-YHLXfdB3GexBg' }
+  @{ d='fashion'; n='Fendi'; id='UC7UUIS022jLrmdj3ktB0zpA' }
+  @{ d='fashion'; n='Valentino'; id='UCEVPnj90D28Z4KDYQ2tLzqw' }
+  @{ d='fashion'; n='LOEWE'; id='UCIkFEXV_zvjOlmOcKEHW_hg' }
+  @{ d='fashion'; n='Miu Miu'; id='UCm1E_-vk6Y0e_frZZRIavtw' }
+  @{ d='fashion'; n='Bottega Veneta'; id='UCxBbMh9D8lGSfF8tIY2J-SQ' }
+  @{ d='fashion'; n='Moncler'; id='UCDxC3docO5KxmmTG5txBDbA' }
+  @{ d='fashion'; n='Ralph Lauren'; id='UCWpf8dFplG_k7HTTQBVllsA' }
+  @{ d='fashion'; n='ZARA'; id='UCa8RD6FJLllG4nBskvhOGZw' }
+  @{ d='fashion'; n='WWD'; id='UCZyQcFvEE8VWNheDYyAHUzg' }
+  @{ d='fashion'; n='Vogue India'; id='UCh29s-RNWI6z63670hUv71Q' }
+  @{ d='fashion'; n="Harper's Bazaar"; id='UCzsF1ghKHeif7AmTNlRYAzQ' }
+  @{ d='fashion'; n='ELLE'; id='UCV8Do0nwSrYP7lwPBS4LWpw' }
+  @{ d='sneakers'; n='Jordan'; id='UCqnGgTN0ajGp0LaoKkyxAxA' }
+  @{ d='sneakers'; n='PUMA'; id='UCZq427EjGqUbV6pZIjEKkgg' }
+  @{ d='sneakers'; n='Converse'; id='UCfigptVgX1LGgUKZkQ2BZMQ' }
+  @{ d='sneakers'; n='Vans'; id='UCnJ0mt5Cgx4ER_LhTijG_4A' }
+  @{ d='sneakers'; n='Reebok'; id='UCLhK4_HF-LEtBC71LYL2Z4g' }
+  @{ d='sneakers'; n='StockX'; id='UC8i2VloWFKMugidh9rCUAoA' }
+  @{ d='sneakers'; n='WearTesters'; id='UCUAzh982ZbDziKIL8MxGmVA' }
+  @{ d='sneakers'; n='KicksOnFire'; id='UC2vfx4_-kJAxxpBF4GmTGUg' }
+  @{ d='sneakers'; n='Complex'; id='UCE_--R1P5-kfBzHTca0dsnw'; f='sneaker|kicks|shoe|Jordan|Nike|adidas|Yeezy|New Balance|Sneaker Shopping' }
+  @{ d='fragrance'; n='Creed'; id='UCP-tFf_VMQzhyeKMONL1KvQ' }
+  @{ d='fragrance'; n='Xerjoff'; id='UCDH1QBrumMg8FCgBOIo0SIA' }
+  @{ d='fragrance'; n='Initio'; id='UCDDYNMcESBLw0bi8b8gw3Zw' }
+  @{ d='fragrance'; n='Kilian Paris'; id='UC_avdPbEXcUEKUJSpcVjqdA' }
+  @{ d='fragrance'; n='Armani beauty'; id='UCvhFrIsIyxsEqJY62y3DTKA'; f='fragrance|perfume|parfum|cologne|scent|Acqua di Gi|Code|Stronger With You|My Way|\bSi\b|eau de' }
+  @{ d='fragrance'; n='Dave Fragrance'; id='UCFH_Hpv51SYa62tNinooizQ' }
+  @{ d='fragrance'; n='EricTheFragranceGuy'; id='UCPxz4VsygHMNvxdtEMQzq2Q' }
+  @{ d='fragrance'; n='The Scent Critic'; id='UCyCb6HKZ7pb3xtloznbwOmA' }
+  @{ d='fragrance'; n='FragranceKnowledge'; id='UCzH0Tal9pApj-F6KSGZHo4Q' }
+  @{ d='fragrance'; n='Scent Stories'; id='UC1H6ENLY8OroboxWDwyrQOA' }
+  @{ d='watches'; n='Audemars Piguet'; id='UCuCNy9Ct3IINVi3LNMpMPYg' }
+  @{ d='watches'; n='TAG Heuer'; id='UC-Qw-apJGylZ6g3BWn0GyWQ' }
+  @{ d='watches'; n='Breitling'; id='UCfcsSUASXXTmMeKvUjrDGGg' }
+  @{ d='watches'; n='IWC'; id='UCBVDEFcFdEGmad3oOIaKFGA' }
+  @{ d='watches'; n='Jaeger-LeCoultre'; id='UCWURhzKt-_FjZ9XSMPWJrhA' }
+  @{ d='watches'; n='Vacheron Constantin'; id='UCBmS9CL1sxoPcxKJ-2HL_lg' }
+  @{ d='watches'; n='Hublot'; id='UCFnJCBumZ6y7lVOFTh8QpIw' }
+  @{ d='watches'; n='Panerai'; id='UCqnJ9jYUBLdYSezxCyKMEpA' }
+  @{ d='watches'; n='Nico Leonard'; id='UCXPXfAAo-yV6Y-0PZecwBLw' }
+  @{ d='watches'; n='Bark and Jack'; id='UCvIIb5YF8sUnm1D62jCvVVw' }
+  @{ d='watches'; n='Time+Tide'; id='UCiFuEiM9ykfiJpzd6mW6ZlA' }
+  @{ d='watches'; n='Just One More Watch'; id='UCzllztCuniR_83Fwuz70xcg' }
+  @{ d='screen'; n='Paramount Pictures'; id='UCF9imwPMSGz4Vq1NiTWCC7g' }
+  @{ d='screen'; n='20th Century Studios'; id='UC2-BeLxzUBSs0uSrmzWhJuQ' }
+  @{ d='screen'; n='Disney'; id='UC_5niPa-d35gg88HaS7RrIw' }
+  @{ d='screen'; n='Pixar'; id='UC_IRYSp4auq7hKLvziWVH6w' }
+  @{ d='screen'; n='Lionsgate'; id='UCJ6nMHaJPZvsJ-HmUmj1SeA' }
+  @{ d='screen'; n='DC'; id='UCiifkYAs_bq1pt_zbNAzYGg' }
+  @{ d='screen'; n='Star Wars'; id='UCZGYJFUizSax-yElQaFDp5Q' }
+  @{ d='screen'; n='Hulu'; id='UCE5mQnNl8Q4H2qcv4ikaXeA' }
+  @{ d='screen'; n='IGN'; id='UCKy1dAqELo0zrOtPkf0eTMw'; f='trailer|teaser|movie|film|series|season|episode|Netflix|Marvel|review' }
+  @{ d='screen'; n='JioHotstar'; id='UC0PTktRYpZXb6On0_zFKWIg' }
+  @{ d='screen'; n='Sony LIV'; id='UCOQNJjhXwvAScuELTT_i7cQ' }
+  @{ d='screen'; n='ZEE5'; id='UCXOgAl4w-FQero1ERbGHpXQ' }
+  @{ d='screen'; n='YRF'; id='UCbTLwN10NoCU4WDzLf1JMOA' }
+  @{ d='screen'; n='Dharma Productions'; id='UCKQKIY2YlI4L5QVg7hhfjrQ' }
+  @{ d='screen'; n='Red Chillies Entertainment'; id='UCjJKg01HAP01xCLVhDmnLhw' }
+  @{ d='anime'; n='Ani-One Asia'; id='UC0wNSTMWIL3qaorLx0jie6A' }
+  @{ d='anime'; n='SHONEN JUMP'; id='UC47AYUs8AVU1QsT5LhpXjaw' }
+  @{ d='anime'; n='Anime News Network'; id='UCZYShIzcvrEBXqqjqYfMAsA' }
+  @{ d='anime'; n='KADOKAWAanime'; id='UCY5fcqgSrQItPAX_Z5Frmwg' }
+  @{ d='anime'; n='VIZ Media'; id='UCV1da9peoqEwqr45bpTJsbQ' }
+  @{ d='anime'; n='GUNDAM CHANNEL'; id='UCejtUitnpnf8Be-v5NuDSLw' }
+  @{ d='anime'; n='Toei Animation'; id='UCQYYekTKCb1y12sas08T6gQ' }
+  @{ d='anime'; n="Mother's Basement"; id='UCBs2Y3i14e1NWQxOGliatmg' }
+  @{ d='anime'; n='ANIME TIMES'; id='UC0RQt2OcUFOcmdYe6V7gZlw' }
+  @{ d='anime'; n='Anime Corner'; id='UCU4HKfjTBFLeEg8Wbniqilg' }
+  @{ d='f1'; n='Mercedes-AMG F1'; id='UC7_VGkwCoKfqh1eZEkzey3A' }
+  @{ d='f1'; n='Aston Martin F1'; id='UC8pLH6_Dz4QwKYE-dtcaxeg' }
+  @{ d='f1'; n='Haas F1 Team'; id='UCaGImPpcZdJ_8Iu20lCbHHw' }
+  @{ d='f1'; n='Racing Bulls'; id='UCU56G7ZKkB7xkua6EhMz5dg' }
+  @{ d='f1'; n='BWT Alpine F1'; id='UC-GGj2kuWcNg5tYIpSs3Cxg' }
+  @{ d='f1'; n='Cadillac F1'; id='UC6JSyM-CnbPfr1S5O11bOhQ' }
+  @{ d='f1'; n='Peter Windsor'; id='UCPwy2q7BNjdLYu1kM_OEJVw' }
 )
 
 # ---------------- http ----------------
@@ -405,6 +497,7 @@ function Parse-ChannelPage([string]$h, $ch, [bool]$shorts) {
   }
   $out
 }
+if ($ytMissing.Count -gt 60) { $ytMissing = [Collections.ArrayList]@($ytMissing | Get-Random -Count 60) }   # keep each update quick; the saved shelf covers the rest
 if ($ytMissing.Count) {
   $pageUrls = New-Object System.Collections.ArrayList
   foreach ($ch in $ytMissing) { [void]$pageUrls.Add("https://www.youtube.com/channel/$($ch.id)/videos"); [void]$pageUrls.Add("https://www.youtube.com/channel/$($ch.id)/shorts") }
@@ -529,9 +622,9 @@ foreach ($d in $desks) {
   $news[$d] = @($pick | Select-Object -First 50 | Sort-Object { if ($_.published) { $_.published } else { '0' } } -Descending)
   $vs = @{}
   $pool = @($vids | Where-Object { $_.desk -eq $d -and $_.published -and $_.published -ge $now.AddDays(-45).ToString('yyyy-MM-ddTHH:mm:ssZ') } | Sort-Object { $_.published } -Descending | Where-Object { if ($vs.ContainsKey($_.id)) { $false } else { $vs[$_.id] = 1; $true } })
-  # a fair mix: up to 24 regular videos, Shorts fill the rest of the 40
-  $long = @($pool | Where-Object { -not $_.short } | Select-Object -First 24)
-  $sh = @($pool | Where-Object { $_.short } | Select-Object -First (40 - $long.Count))
+  # a fair mix: up to 36 regular videos, Shorts fill the rest of the 60
+  $long = @($pool | Where-Object { -not $_.short } | Select-Object -First 36)
+  $sh = @($pool | Where-Object { $_.short } | Select-Object -First (60 - $long.Count))
   $videos[$d] = @(@($long) + @($sh) | Sort-Object { $_.published } -Descending)
 }
 $localDay = (Get-Date).ToString('yyyy-MM-dd')
