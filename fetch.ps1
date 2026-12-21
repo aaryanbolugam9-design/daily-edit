@@ -22,6 +22,7 @@ Write-Json $statusPath @{ running = $true; startedAt = $started }
 $F1WORDS = '\bF1\b|Formula 1|Formula One|Grand Prix|\bGP\b|Verstappen|Hamilton|Leclerc|Norris|Piastri|Russell|Alonso|Ferrari|McLaren|Red Bull|Mercedes|Aston Martin|Williams|Alpine|Haas|Sauber|Audi|Cadillac|Racing Bulls|FIA'
 $FRAG = 'fragrances?|perfumes?|parfums?|colognes?|eau de|scents?|perfumer|\bnotes? of\b'
 $ANIME = '\b(anime|manga|crunchyroll|studio ghibli|ghibli|one piece|demon slayer|jujutsu kaisen|naruto|dragon ball|attack on titan|chainsaw man|solo leveling|my hero academia|spy x family|bleach|frieren|dandadan|isekai|shonen|shōnen)\b'
+$JUNK = '(?i)\b(horoscopes?|zodiac|astrology|tarot|crossword|wordle|connections hint|sex positions?|recipe)\b|daily horoscope'
 $NEWS = @(
   @{ d='ai'; n='The Verge'; u='https://www.theverge.com/rss/ai-artificial-intelligence/index.xml' }
   @{ d='ai'; n='TechCrunch'; u='https://techcrunch.com/category/artificial-intelligence/feed/' }
@@ -36,9 +37,7 @@ $NEWS = @(
   @{ d='sneakers'; n='Hypebeast'; u='https://hypebeast.com/footwear/feed' }
   @{ d='sneakers'; n='Nice Kicks'; u='https://www.nicekicks.com/feed/' }
   @{ d='sneakers'; n='Just Fresh Kicks'; u='https://www.justfreshkicks.com/feed/' }
-  @{ d='fragrance'; n='CaFleureBon'; u='https://cafleurebon.com/feed/' }
   @{ d='fragrance'; n='Now Smell This'; u='https://www.nstperfume.com/feed/' }
-  @{ d='fragrance'; n='The Perfume Society'; u='https://perfumesociety.org/feed/' }
   @{ d='fragrance'; n='Allure'; u='https://www.allure.com/feed/rss'; f='fragrance|perfume|parfum|cologne|scent|eau de' }
   @{ d='fragrance'; n='WWD Beauty'; u='https://wwd.com/beauty-industry-news/feed/'; f='fragrance|perfume|parfum|cologne|scent' }
   @{ d='fragrance'; n='Glossy'; u='https://www.glossy.co/feed/'; f='fragrance|perfume|parfum|cologne|scent' }
@@ -56,13 +55,11 @@ $NEWS = @(
   @{ d='screen'; n='Collider'; u='https://collider.com/feed/' }
   @{ d='screen'; n='IndieWire'; u='https://www.indiewire.com/feed/' }
   @{ d='screen'; n="What's on Netflix"; u='https://www.whats-on-netflix.com/feed/' }
-  @{ d='screen'; n='Bollywood Hungama'; u='https://www.bollywoodhungama.com/rss/news.xml' }
   @{ d='screen'; n='Koimoi'; u='https://www.koimoi.com/feed/' }
   # anime
   @{ d='anime'; n='Crunchyroll News'; u='https://cr-news-api-service.prd.crunchyrollsvc.com/v1/en-US/rss' }
   @{ d='anime'; n='Anime News Network'; u='https://www.animenewsnetwork.com/all/rss.xml?ann-edition=w' }
   @{ d='anime'; n='Anime Corner'; u='https://animecorner.me/feed/' }
-  @{ d='anime'; n='Otaku USA'; u='https://otakuusamagazine.com/feed/' }
   @{ d='anime'; n='MyAnimeList'; u='https://myanimelist.net/rss/news.xml' }
   @{ d='anime'; n='CBR'; u='https://www.cbr.com/feed/category/anime/' }
   # Formula 1 only
@@ -70,102 +67,66 @@ $NEWS = @(
   @{ d='f1'; n='BBC Sport'; u='https://feeds.bbci.co.uk/sport/formula1/rss.xml' }
   @{ d='f1'; n='Autosport'; u='https://www.autosport.com/rss/f1/news/' }
   @{ d='f1'; n='Motorsport.com'; u='https://www.motorsport.com/rss/f1/news/' }
-  @{ d='f1'; n='The Race'; u='https://www.the-race.com/formula-1/rss/' }
   @{ d='f1'; n='PlanetF1'; u='https://www.planetf1.com/feed' }
   @{ d='f1'; n='RaceFans'; u='https://www.racefans.net/feed/'; ft=$F1WORDS }
   # ---- more outlets for every section ----
   @{ d='ai'; n='MIT Technology Review'; u='https://www.technologyreview.com/topic/artificial-intelligence/feed' }
-  @{ d='ai'; n='VentureBeat'; u='https://venturebeat.com/category/ai/feed/' }
   @{ d='ai'; n='Ars Technica'; u='https://arstechnica.com/ai/feed/' }
   @{ d='ai'; n='The Decoder'; u='https://the-decoder.com/feed/' }
   @{ d='ai'; n='Hugging Face'; u='https://huggingface.co/blog/feed.xml' }
   @{ d='ai'; n='NVIDIA'; u='https://blogs.nvidia.com/feed/'; f='\bAI\b|artificial intelligence|model|LLM|agent|robot|generative' }
   @{ d='ai'; n='Google DeepMind'; u='https://deepmind.google/blog/rss.xml' }
-  @{ d='ai'; n='AI News'; u='https://www.artificialintelligence-news.com/feed/' }
   @{ d='ai'; n='ZDNET'; u='https://www.zdnet.com/topic/artificial-intelligence/rss.xml' }
   @{ d='ai'; n='Engadget'; u='https://www.engadget.com/rss.xml'; f='\bAI\b|artificial intelligence|OpenAI|ChatGPT|Gemini|Claude|Anthropic|Copilot|LLM|chatbot' }
   @{ d='ai'; n='Analytics India Magazine'; u='https://analyticsindiamag.com/feed/' }
   @{ d='ai'; n='The Register'; u='https://www.theregister.com/software/ai_ml/headlines.atom' }
-  @{ d='fashion'; n='Fashionista'; u='https://fashionista.com/.rss/full/' }
   @{ d='fashion'; n="Harper's Bazaar"; u='https://www.harpersbazaar.com/rss/all.xml/' }
   @{ d='fashion'; n='ELLE'; u='https://www.elle.com/rss/all.xml/' }
   @{ d='fashion'; n='Highsnobiety'; u='https://www.highsnobiety.com/feed/' }
   @{ d='fashion'; n='Hypebae'; u='https://hypebae.com/feed' }
   @{ d='fashion'; n='Dazed'; u='https://www.dazeddigital.com/rss' }
-  @{ d='fashion'; n='The Cut'; u='https://www.thecut.com/rss/index.xml'; f='fashion|style|designer|runway|collection|wear|dress|outfit|brand|model|beauty|bag|shoe' }
-  @{ d='fashion'; n='FashionUnited'; u='https://fashionunited.com/rss/news' }
-  @{ d='fashion'; n='Business of Fashion'; u='https://www.businessoffashion.com/arc/outboundfeeds/rss/' }
-  @{ d='fashion'; n='Vogue Business'; u='https://www.voguebusiness.com/feed/rss' }
   @{ d='fashion'; n='W Magazine'; u='https://www.wmagazine.com/rss' }
   @{ d='fashion'; n='Vogue India'; u='https://www.vogue.in/feed/rss' }
-  @{ d='fashion'; n='GQ India'; u='https://www.gqindia.com/feed/rss' }
   @{ d='fashion'; n='Esquire'; u='https://www.esquire.com/rss/all.xml/'; f='style|fashion|wear|watch|suit|shoe|sneaker|designer|outfit|brand' }
   @{ d='fashion'; n='Who What Wear'; u='https://www.whowhatwear.com/rss' }
   @{ d='fashion'; n='i-D'; u='https://i-d.co/feed/' }
-  @{ d='fashion'; n='ELLE India'; u='https://elle.in/feed/' }
-  @{ d='sneakers'; n='KicksOnFire'; u='https://www.kicksonfire.com/feed/' }
   @{ d='sneakers'; n='Sneaker Bar Detroit'; u='https://sneakerbardetroit.com/feed/' }
-  @{ d='sneakers'; n='House of Heat'; u='https://houseofheat.co/feed' }
-  @{ d='sneakers'; n='Sneaker Freaker'; u='https://www.sneakerfreaker.com/feed' }
   @{ d='sneakers'; n='WearTesters'; u='https://weartesters.com/feed/' }
   @{ d='sneakers'; n='Footwear News'; u='https://footwearnews.com/feed/' }
-  @{ d='sneakers'; n='Modern Notoriety'; u='https://www.modernnotoriety.com/feed/' }
-  @{ d='sneakers'; n='Highsnobiety'; u='https://www.highsnobiety.com/tag/sneakers/feed/' }
   @{ d='sneakers'; n='Hypebae'; u='https://hypebae.com/footwear/feed' }
-  @{ d='sneakers'; n='Sole Retriever'; u='https://www.soleretriever.com/news/rss' }
-  @{ d='fragrance'; n='Basenotes'; u='https://basenotes.com/feed/' }
   @{ d='fragrance'; n='Bois de Jasmin'; u='https://boisdejasmin.com/feed' }
-  @{ d='fragrance'; n='Fragrantica'; u='https://www.fragrantica.com/rss/news.xml' }
-  @{ d='fragrance'; n='Persolaise'; u='https://www.persolaise.com/feeds/posts/default' }
   @{ d='fragrance'; n='The Candy Perfume Boy'; u='https://thecandyperfumeboy.com/feed/' }
   @{ d='fragrance'; n='Kafkaesque'; u='https://kafkaesqueblog.com/feed/' }
   @{ d='fragrance'; n='Cosmetics Business'; u='https://www.cosmeticsbusiness.com/rss'; f=$FRAG }
-  @{ d='fragrance'; n='Premium Beauty News'; u='https://www.premiumbeautynews.com/spip.php?page=backend'; f=$FRAG }
   @{ d='fragrance'; n="Harper's Bazaar"; u='https://www.harpersbazaar.com/rss/all.xml/'; f=$FRAG }
   @{ d='fragrance'; n='ELLE'; u='https://www.elle.com/rss/all.xml/'; f=$FRAG }
   @{ d='fragrance'; n='Vogue'; u='https://www.vogue.com/feed/rss'; f=$FRAG }
   @{ d='fragrance'; n='GQ'; u='https://www.gq.com/feed/rss'; f=$FRAG }
   @{ d='fragrance'; n='Esquire'; u='https://www.esquire.com/rss/all.xml/'; f=$FRAG }
-  @{ d='fragrance'; n='Byrdie'; u='https://www.byrdie.com/rss'; f=$FRAG }
   @{ d='fragrance'; n='Hypebeast'; u='https://hypebeast.com/feed'; f=$FRAG }
   @{ d='fragrance'; n='Highsnobiety'; u='https://www.highsnobiety.com/feed/'; f=$FRAG }
   @{ d='watches'; n='Time+Tide'; u='https://timeandtidewatches.com/feed/' }
-  @{ d='watches'; n='WatchTime'; u='https://www.watchtime.com/feed/' }
   @{ d='watches'; n='Revolution'; u='https://revolutionwatch.com/feed/' }
   @{ d='watches'; n='SJX Watches'; u='https://watchesbysjx.com/feed' }
-  @{ d='watches'; n='Quill & Pad'; u='https://quillandpad.com/feed/' }
   @{ d='watches'; n='Robb Report'; u='https://robbreport.com/style/watch-collector/feed/' }
-  @{ d='watches'; n='Europa Star'; u='https://www.europastar.com/rss.xml' }
   @{ d='watches'; n='Gear Patrol'; u='https://www.gearpatrol.com/feed/'; f='watch|rolex|omega|seiko|tudor|chronograph|dive' }
-  @{ d='watches'; n='Watchonista'; u='https://www.watchonista.com/rss.xml' }
   @{ d='screen'; n='Screen Rant'; u='https://screenrant.com/feed/' }
   @{ d='screen'; n='/Film'; u='https://www.slashfilm.com/feed/' }
   @{ d='screen'; n='Den of Geek'; u='https://www.denofgeek.com/feed/' }
   @{ d='screen'; n='TVLine'; u='https://tvline.com/feed/' }
-  @{ d='screen'; n='Empire'; u='https://www.empireonline.com/movies/news/rss/' }
   @{ d='screen'; n='Pinkvilla'; u='https://www.pinkvilla.com/rss.xml' }
-  @{ d='screen'; n='Filmfare'; u='https://www.filmfare.com/feeds/news.xml' }
   @{ d='screen'; n='Hindustan Times'; u='https://www.hindustantimes.com/feeds/rss/entertainment/rssfeed.xml' }
   @{ d='screen'; n='Times of India'; u='https://timesofindia.indiatimes.com/rssfeeds/1081479906.cms' }
-  @{ d='screen'; n='Indian Express'; u='https://indianexpress.com/section/entertainment/feed/' }
   @{ d='screen'; n='NDTV'; u='https://feeds.feedburner.com/ndtvmovies-latest' }
-  @{ d='anime'; n='Anime Herald'; u='https://www.animeherald.com/feed/' }
-  @{ d='anime'; n='Anime UK News'; u='https://animeuknews.net/feed/' }
-  @{ d='anime'; n='Game Rant'; u='https://gamerant.com/feed/category/anime/' }
   @{ d='anime'; n='Screen Rant'; u='https://screenrant.com/feed/'; f=$ANIME }
   @{ d='anime'; n='Siliconera'; u='https://www.siliconera.com/feed/'; f=$ANIME }
   @{ d='anime'; n='Polygon'; u='https://www.polygon.com/rss/index.xml'; f=$ANIME }
-  @{ d='anime'; n='Sportskeeda'; u='https://www.sportskeeda.com/feed/anime'; }
   @{ d='anime'; n='OtakuKart'; u='https://otakukart.com/feed/' }
-  @{ d='f1'; n='ESPN'; u='https://www.espn.com/espn/rss/f1/news' }
   @{ d='f1'; n='Crash.net'; u='https://www.crash.net/rss/f1' }
-  @{ d='f1'; n='GPblog'; u='https://www.gpblog.com/en/rss/index.xml' }
   @{ d='f1'; n='Sky Sports'; u='https://www.skysports.com/rss/12433' }
   @{ d='f1'; n='GPFans'; u='https://www.gpfans.com/en/rss.xml' }
-  @{ d='f1'; n='RACER'; u='https://racer.com/f1/feed/' }
   @{ d='f1'; n='Motorsport Week'; u='https://www.motorsportweek.com/feed/'; ft=$F1WORDS }
   @{ d='f1'; n='F1i'; u='https://f1i.com/feed' }
-  @{ d='f1'; n='GrandPrix247'; u='https://www.grandprix247.com/feed/' }
   @{ d='f1'; n='F1 Oversteer'; u='https://f1oversteer.com/feed/' }
 )
 # stories from general feeds that belong to another desk too
@@ -379,11 +340,13 @@ foreach ($s in $NEWS) {
   if ($items.Count -eq 0) { [void]$failed.Add($s.n); continue }
   $ok++
   foreach ($it in $items) {
+    if ($it.title -match $JUNK) { continue }   # horoscopes, puzzles, shopping round-ups
     if ($s.f -and ($it.title + ' ' + $it.summary) -notmatch $s.f) { continue }
     if ($s.ft -and ($it.title -replace '\s\|\s[^|]*$', '') -notmatch $s.ft) { continue }   # headline must match (keeps the F1 desk F1-only)
     [void]$all.Add($it)
     foreach ($k in $ROUTE.Keys) {
-      if ($k -eq 'anime' -and $it.desk -ne 'screen') { continue }   # anime only from film & TV outlets, not sneaker or fashion sites
+      if ($k -eq 'anime' -and $it.desk -ne 'screen') { continue }
+      if ($it.desk -eq 'f1') { continue }   # F1 stories stay in F1   # anime only from film & TV outlets, not sneaker or fashion sites
       if ($k -ne $it.desk -and $it.title -match $ROUTE[$k]) { $c = [ordered]@{}; foreach ($p in $it.Keys) { $c[$p] = $it[$p] }; $c.desk = $k; [void]$all.Add($c) }
     }
   }
