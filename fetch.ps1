@@ -27,8 +27,8 @@ $NEWS = @(
   @{ d='ai'; n='The Verge'; u='https://www.theverge.com/rss/ai-artificial-intelligence/index.xml' }
   @{ d='ai'; n='TechCrunch'; u='https://techcrunch.com/category/artificial-intelligence/feed/' }
   @{ d='ai'; n='WIRED'; u='https://www.wired.com/feed/tag/ai/latest/rss' }
-  @{ d='ai'; n='OpenAI'; u='https://openai.com/news/rss.xml' }
-  @{ d='ai'; n='Google'; u='https://blog.google/technology/ai/rss/' }
+  @{ d='ai'; n='OpenAI'; u='https://openai.com/news/rss.xml'; o=1 }
+  @{ d='ai'; n='Google'; u='https://blog.google/technology/ai/rss/'; o=1 }
   @{ d='fashion'; n='WWD'; u='https://wwd.com/feed/' }
   @{ d='fashion'; n='Vogue'; u='https://www.vogue.com/feed/rss' }
   @{ d='fashion'; n='Hypebeast'; u='https://hypebeast.com/fashion/feed' }
@@ -61,7 +61,7 @@ $NEWS = @(
   @{ d='anime'; n='MyAnimeList'; u='https://myanimelist.net/rss/news.xml' }
   @{ d='anime'; n='CBR'; u='https://www.cbr.com/feed/category/anime/' }
   # Formula 1 only
-  @{ d='f1'; n='Formula 1'; u='https://www.formula1.com/en/latest/all.xml' }
+  @{ d='f1'; n='Formula 1'; u='https://www.formula1.com/en/latest/all.xml'; o=1 }
   @{ d='f1'; n='BBC Sport'; u='https://feeds.bbci.co.uk/sport/formula1/rss.xml' }
   @{ d='f1'; n='Autosport'; u='https://www.autosport.com/rss/f1/news/' }
   @{ d='f1'; n='Motorsport.com'; u='https://www.motorsport.com/rss/f1/news/' }
@@ -71,9 +71,9 @@ $NEWS = @(
   @{ d='ai'; n='MIT Technology Review'; u='https://www.technologyreview.com/topic/artificial-intelligence/feed' }
   @{ d='ai'; n='Ars Technica'; u='https://arstechnica.com/ai/feed/' }
   @{ d='ai'; n='The Decoder'; u='https://the-decoder.com/feed/' }
-  @{ d='ai'; n='Hugging Face'; u='https://huggingface.co/blog/feed.xml' }
-  @{ d='ai'; n='NVIDIA'; u='https://blogs.nvidia.com/feed/'; f='\bAI\b|artificial intelligence|model|LLM|agent|robot|generative' }
-  @{ d='ai'; n='Google DeepMind'; u='https://deepmind.google/blog/rss.xml' }
+  @{ d='ai'; n='Hugging Face'; u='https://huggingface.co/blog/feed.xml'; o=1 }
+  @{ d='ai'; n='NVIDIA'; u='https://blogs.nvidia.com/feed/'; f='\bAI\b|artificial intelligence|model|LLM|agent|robot|generative'; o=1 }
+  @{ d='ai'; n='Google DeepMind'; u='https://deepmind.google/blog/rss.xml'; o=1 }
   @{ d='ai'; n='ZDNET'; u='https://www.zdnet.com/topic/artificial-intelligence/rss.xml' }
   @{ d='ai'; n='Engadget'; u='https://www.engadget.com/rss.xml'; f='\bAI\b|artificial intelligence|OpenAI|ChatGPT|Gemini|Claude|Anthropic|Copilot|LLM|chatbot' }
   @{ d='ai'; n='Analytics India Magazine'; u='https://analyticsindiamag.com/feed/' }
@@ -126,6 +126,11 @@ $NEWS = @(
   @{ d='f1'; n='Motorsport Week'; u='https://www.motorsportweek.com/feed/'; ft=$F1WORDS }
   @{ d='f1'; n='F1i'; u='https://f1i.com/feed' }
   @{ d='f1'; n='F1 Oversteer'; u='https://f1oversteer.com/feed/' }
+  # ---- official newsrooms (feeds) ----
+  @{ d='ai'; n='NVIDIA Newsroom'; u='https://nvidianews.nvidia.com/releases.xml'; o=1; f='\bAI\b|artificial intelligence|model|LLM|agent|robot|generative|GPU|supercomput' }
+  @{ d='ai'; n='Apple Newsroom'; u='https://www.apple.com/newsroom/rss-feed.rss'; o=1; f='\bAI\b|Apple Intelligence|Siri|machine learning|ChatGPT|Gemini' }
+  @{ d='screen'; n='Apple Newsroom'; u='https://www.apple.com/newsroom/rss-feed.rss'; o=1; f='Apple TV|Apple Original|film|series|season|premiere|trailer' }
+  @{ d='screen'; n='The Walt Disney Company'; u='https://thewaltdisneycompany.com/feed/'; o=1; f='film|movie|series|season|trailer|teaser|box office|premiere|Marvel|Pixar|Star Wars|Disney\+|Hulu|Avengers|animation' }
   # ---- round 3 news websites ----
   @{ d='ai'; n='SiliconANGLE'; u='https://siliconangle.com/category/ai/feed/' }
   @{ d='ai'; n='Unite.AI'; u='https://www.unite.ai/feed/' }
@@ -522,6 +527,7 @@ foreach ($s in $NEWS) {
     if ($it.title -match $JUNK) { continue }   # horoscopes, puzzles, shopping round-ups
     if ($s.f -and ($it.title + ' ' + $it.summary) -notmatch $s.f) { continue }
     if ($s.ft -and ($it.title -replace '\s\|\s[^|]*$', '') -notmatch $s.ft) { continue }   # headline must match (keeps the F1 desk F1-only)
+    if ($s.o) { $it.official = $true }
     [void]$all.Add($it)
     foreach ($k in $ROUTE.Keys) {
       if ($k -eq 'anime' -and $it.desk -ne 'screen') { continue }
@@ -531,6 +537,155 @@ foreach ($s in $NEWS) {
   }
 }
 $vids = New-Object System.Collections.ArrayList
+try {
+# ---------------- social posts (Bluesky) and official newsrooms: shown in full inside the app ----------------
+# (X, Instagram and Threads only show posts to signed-in users, and Reddit blocks servers, so they can't be used)
+$AIW = '\bAI\b|artificial intelligence|OpenAI|ChatGPT|\bGPT|Gemini|Claude|Anthropic|Copilot|LLM|chatbot|DeepMind|machine learning|Nvidia|robot'
+$SCREENW = 'film|movie|series|season|episode|trailer|teaser|box office|Netflix|Disney|Marvel|HBO|Prime Video|Apple TV|premiere|director|Oscar|streaming'
+$SOCIAL = @(
+  @{ d='ai'; n='The Verge'; h='theverge.com'; f=$AIW }
+  @{ d='ai'; n='TechCrunch'; h='techcrunch.com'; f=$AIW }
+  @{ d='ai'; n='WIRED'; h='wired.com'; f=$AIW }
+  @{ d='ai'; n='Ars Technica'; h='arstechnica.com'; f=$AIW }
+  @{ d='ai'; n='Engadget'; h='engadget.com'; f=$AIW }
+  @{ d='ai'; n='MIT Technology Review'; h='technologyreview.com'; f=$AIW }
+  @{ d='ai'; n='404 Media'; h='404media.co'; f=$AIW }
+  @{ d='ai'; n='Simon Willison'; h='simonwillison.net' }
+  @{ d='ai'; n='Ethan Mollick'; h='emollick.bsky.social' }
+  @{ d='fashion'; n='The Cut'; h='thecut.com'; f='fashion|style|designer|runway|outfit|dress|collection|Vogue|Met Gala|couture' }
+  @{ d='fashion'; n='Fashionista'; h='fashionista.com' }
+  @{ d='fashion'; n='Complex'; h='complex.com'; f='fashion|designer|collection|runway|streetwear|Supreme|Louis Vuitton|Gucci|Prada|Dior|collab' }
+  @{ d='sneakers'; n='Complex'; h='complex.com'; f='sneaker|kicks|shoe|Jordan|Nike|adidas|Yeezy|New Balance|Dunk|Air Max' }
+  @{ d='fragrance'; n='Basenotes'; h='basenotes.com' }
+  @{ d='screen'; n='Deadline'; h='deadline.com' }
+  @{ d='screen'; n='IndieWire'; h='indiewire.com' }
+  @{ d='screen'; n='IGN'; h='ign.com'; f=$SCREENW }
+  @{ d='screen'; n='Vulture'; h='vulture.com'; f=$SCREENW }
+  @{ d='screen'; n='Rotten Tomatoes'; h='rottentomatoes.com' }
+  @{ d='screen'; n='The A.V. Club'; h='avclub.com'; f=$SCREENW }
+  @{ d='anime'; n='Crunchyroll'; h='crunchyroll.com' }
+  @{ d='anime'; n='Anime News Network'; h='animenewsnetwork.com' }
+  @{ d='f1'; n='RaceFans'; h='racefans.net'; f=$F1WORDS }
+  @{ d='f1'; n='Chris Medland'; h='chrismedlandf1.bsky.social' }
+)
+function Bsky-Url($h) { "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=$h&limit=40&filter=posts_no_replies" }
+$bsText = Get-Many @($SOCIAL | ForEach-Object { Bsky-Url $_.h } | Select-Object -Unique)
+$weekAgo = [DateTime]::UtcNow.AddDays(-7).ToString('yyyy-MM-ddTHH:mm:ssZ')
+foreach ($s in $SOCIAL) {
+  $u = Bsky-Url $s.h; $feed = $null
+  if ($bsText.ContainsKey($u)) { try { $feed = @(($bsText[$u] | ConvertFrom-Json).feed) } catch {} }
+  if (-not $feed) { [void]$failed.Add("Bluesky: $($s.n)"); continue }
+  $ok++; $n = 0
+  foreach ($fi in $feed) {
+    if ($fi.reason) { continue }   # reposts of other people's posts
+    $p = $fi.post; $rec = $p.record
+    if (-not $rec -or $rec.reply) { continue }
+    $date = Parse-Date ([string]$rec.createdAt -replace '(\.\d{1,7})\d*', '$1'); if (-not $date -or $date -lt $weekAgo) { continue }
+    $text = ([string]$rec.text).Trim()
+    $ext = $null; $img = $null; $e = $p.embed
+    if ($e) {
+      if ($e.external) { $ext = $e.external } elseif ($e.media -and $e.media.external) { $ext = $e.media.external }
+      $ims = $null; if ($e.images) { $ims = $e.images } elseif ($e.media -and $e.media.images) { $ims = $e.media.images }
+      if ($ims) { $img = Good-Img ([string]@($ims)[0].fullsize) }
+      if (-not $img -and $ext -and $ext.thumb) { $img = Good-Img ([string]$ext.thumb) }
+      if (-not $img -and $e.thumbnail) { $img = Good-Img ([string]$e.thumbnail) }
+    }
+    $flat = [regex]::Replace($text, '\s+', ' ').Trim()
+    if ($ext -and $ext.title) { $title = Clean-Text ([string]$ext.title) 200 }
+    else { $m1 = [regex]::Match($flat, '^.{20,160}?[.!?](?=\s|$)'); $title = if ($m1.Success) { $m1.Value.Trim() } else { Clean-Text $flat 140 } }
+    if (-not $title -or $title.Length -lt 15 -or $title -match $JUNK) { continue }
+    $parts = New-Object System.Collections.ArrayList
+    if ($text) { [void]$parts.Add($text) }
+    if ($ext -and $ext.description -and ([string]$ext.description).Trim() -ne $text) { [void]$parts.Add(([string]$ext.description).Trim()) }
+    $body = ($parts -join "`n`n")
+    if ($s.f -and "$title $body" -notmatch $s.f) { continue }
+    $rkey = ([string]$p.uri -split '/')[-1]
+    $it = [ordered]@{ title = $title; url = "https://bsky.app/profile/$($s.h)/post/$rkey"; source = "$($s.n) on Bluesky"; desk = $s.d; published = $date; image = $img; summary = (Clean-Text $body 320); body = $body; via = 'Bluesky' }
+    if ($ext -and $ext.uri) { $it.link = [string]$ext.uri }
+    [void]$all.Add($it); $n++; if ($n -ge 10) { break }
+  }
+}
+
+# official brand / team / studio websites: read their newsroom pages, then each new story page (saved, so each page is read once)
+$PAGES = @(
+  @{ d='ai'; n='Anthropic'; u='https://www.anthropic.com/news'; l='^/news/[a-z0-9-]+/?$' }
+  @{ d='screen'; n='Netflix'; u='https://about.netflix.com/en/newsroom'; l='^/en/news/[a-z0-9-]+/?$' }
+  @{ d='screen'; n='Marvel'; u='https://www.marvel.com/articles'; l='^/articles/(movies|tv-shows)/[a-z0-9-]+/?$' }
+  @{ d='sneakers'; n='Nike'; u='https://about.nike.com/en/newsroom'; l='^/en/newsroom/releases/[a-z0-9-]+/?$' }
+  @{ d='sneakers'; n='PUMA'; u='https://about.puma.com/en/newsroom'; l='^/en/newsroom/[a-z-]+/\d{4}/[a-z0-9-]+' }
+  @{ d='fashion'; n='LVMH'; u='https://www.lvmh.com/en/news-lvmh'; l='^/en/news-lvmh/[a-z0-9-]+/?$' }
+  @{ d='watches'; n='Seiko'; u='https://www.seikowatches.com/global-en/news'; l='^/global-en/news/[a-z0-9-]+/?$' }
+  @{ d='anime'; n='VIZ'; u='https://www.viz.com/blog'; l='^/blog/posts/[a-z0-9-]+/?$' }
+  @{ d='f1'; n='Williams Racing'; u='https://www.williamsf1.com/news'; l='^/articles/[0-9a-f-]{36}/[a-z0-9-]+/?$' }
+  @{ d='f1'; n='Mercedes-AMG F1'; u='https://www.mercedesamgf1.com/news'; l='^/news/[a-z0-9-]+/?$' }
+  @{ d='f1'; n='Aston Martin F1'; u='https://www.astonmartinf1.com/en-GB/news'; l='^/en-GB/news/[a-z0-9-]+(/[a-z0-9-]+)?/?$' }
+  @{ d='f1'; n='Haas F1 Team'; u='https://www.haasf1team.com/news'; l='^/news/[a-z0-9-]+/?$' }
+  @{ d='f1'; n='FIA'; u='https://www.fia.com/news'; l='^/news/[a-z0-9-]+/?$'; ft=$F1WORDS }
+)
+function Read-Article([string]$h) {
+  function MetaOf([string[]]$names) {
+    foreach ($nm in $names) {
+      $m = [regex]::Match($h, '<meta[^>]+(?:property|name|itemprop)=["'']' + [regex]::Escape($nm) + '["''][^>]*?content=["'']([^"'']*)["'']', 'IgnoreCase')
+      if (-not $m.Success) { $m = [regex]::Match($h, '<meta[^>]+content=["'']([^"'']*)["''][^>]*?(?:property|name|itemprop)=["'']' + [regex]::Escape($nm) + '["'']', 'IgnoreCase') }
+      if ($m.Success -and $m.Groups[1].Value) { return [Net.WebUtility]::HtmlDecode($m.Groups[1].Value) }
+    }
+    $null
+  }
+  $title = MetaOf @('og:title','twitter:title')
+  if (-not $title) { $m = [regex]::Match($h, '(?is)<title[^>]*>(.*?)</title>'); if ($m.Success) { $title = $m.Groups[1].Value } }
+  $title = Clean-Text ([string]$title -replace '\s+[|–—-]\s+[^|–—-]{2,40}$', '') 200
+  $desc = Clean-Text (MetaOf @('og:description','description','twitter:description')) 320
+  $img = Good-Img (MetaOf @('og:image','twitter:image','twitter:image:src'))
+  $date = $null
+  foreach ($pat in @('<meta[^>]+(?:property|name|itemprop)=["''](?:article:published_time|og:published_time|datePublished|pubdate|publish-date|date)["''][^>]*?content=["'']([^"'']+)', '"datePublished"\s*:\s*"([^"]+)"', '"publishedAt"\s*:\s*"([^"]+)"', '"publishDate"\s*:\s*"([^"]+)"', '"publishedDate"\s*:\s*"([^"]+)"', '"firstPublishedAt"\s*:\s*"([^"]+)"', '<time[^>]+datetime=["'']([^"'']+)')) {
+    $m = [regex]::Match($h, $pat, 'IgnoreCase'); if ($m.Success) { $date = Parse-Date ($m.Groups[1].Value -replace '(\.\d{1,7})\d*', '$1'); if ($date) { break } }
+  }
+  $x = [regex]::Replace($h, '(?is)<(script|style|noscript|svg|header|footer|nav|aside|form|button)\b[^>]*>.*?</\1>', ' ')
+  $scope = [regex]::Match($x, '(?is)<article\b[^>]*>(.*)</article>'); if (-not $scope.Success) { $scope = [regex]::Match($x, '(?is)<main\b[^>]*>(.*)</main>') }
+  if ($scope.Success) { $x = $scope.Groups[1].Value }
+  $paras = New-Object System.Collections.ArrayList; $seenP = @{}; $len = 0
+  foreach ($m in [regex]::Matches($x, '(?is)<p(?:\s[^>]*)?>(.*?)</p>')) {
+    $t = Clean-Text $m.Groups[1].Value 3000
+    if ($t.Length -lt 50 -or $seenP.ContainsKey($t)) { continue }
+    if ($t -match '(?i)cookie|subscribe|newsletter|all rights reserved|privacy policy|terms of (use|service)|sign up|enable javascript') { continue }
+    $seenP[$t] = 1; [void]$paras.Add($t); $len += $t.Length; if ($len -gt 6000) { break }
+  }
+  [ordered]@{ title = $title; summary = $desc; image = $img; published = $date; body = ($paras -join "`n`n"); seen = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ') }
+}
+$pcPath = Join-Path $dataDir 'pages-cache.json'
+$pc = @{}
+if (Test-Path $pcPath) { try { (Get-Content -Raw -Encoding UTF8 $pcPath | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $pc[$_.Name] = $_.Value } } catch {} }
+$listText = Get-Many @($PAGES | ForEach-Object { $_.u })
+$want = New-Object System.Collections.ArrayList
+foreach ($s in $PAGES) {
+  if (-not $listText.ContainsKey($s.u)) { [void]$failed.Add("$($s.n) website"); continue }
+  $base = ([Uri]$s.u).GetLeftPart('Authority')
+  $links = @([regex]::Matches($listText[$s.u], 'href=["'']([^"''#?]+)') | ForEach-Object { $l = [Net.WebUtility]::HtmlDecode($_.Groups[1].Value); if ($l.StartsWith($base)) { $l = $l.Substring($base.Length) }; $l } | Where-Object { $_ -match $s.l } | Select-Object -Unique | Select-Object -First 8)
+  if (-not $links.Count) { [void]$failed.Add("$($s.n) website"); continue }
+  $ok++
+  foreach ($l in $links) { [void]$want.Add(@{ url = $base + $l; src = $s }) }
+}
+$tenAgo = [DateTime]::UtcNow.AddDays(-10).ToString('yyyy-MM-ddTHH:mm:ssZ')
+foreach ($it in @($all | Where-Object { $_.official -and $_.published -and $_.published -ge $tenAgo })) { [void]$want.Add(@{ url = $it.url; item = $it }) }
+$toRead = @($want | ForEach-Object { $_.url } | Where-Object { -not $pc.ContainsKey($_) } | Select-Object -Unique | Select-Object -First 80)
+if ($toRead.Count) { $pgs = Get-Many $toRead; foreach ($u in $toRead) { if ($pgs.ContainsKey($u)) { $pc[$u] = Read-Article $pgs[$u] } } }
+$threeWeeks = [DateTime]::UtcNow.AddDays(-21).ToString('yyyy-MM-ddTHH:mm:ssZ')
+$addedPg = @{}
+foreach ($w in $want) {
+  $a = $pc[$w.url]; if (-not $a) { continue }
+  if ($w.item) { if ($a.body) { $w.item.body = [string]$a.body }; if (-not $w.item.image -and $a.image) { $w.item.image = [string]$a.image }; continue }
+  if ($addedPg.ContainsKey($w.url)) { continue }; $addedPg[$w.url] = 1
+  $s = $w.src
+  if (-not $a.title -or -not $a.published -or [string]$a.published -lt $threeWeeks) { continue }   # no real date = not shown (keeps dates honest)
+  if ($s.ft -and $a.title -notmatch $s.ft) { continue }
+  if ($s.f -and "$($a.title) $($a.summary)" -notmatch $s.f) { continue }
+  $sum = if ($a.summary) { [string]$a.summary } else { Clean-Text ([string]$a.body) 320 }
+  [void]$all.Add([ordered]@{ title = [string]$a.title; url = $w.url; source = $s.n; desk = $s.d; published = [string]$a.published; image = $a.image; summary = $sum; body = [string]$a.body; official = $true })
+}
+$keepPg = [DateTime]::UtcNow.AddDays(-30).ToString('yyyy-MM-ddTHH:mm:ssZ'); $pcOut = @{}
+foreach ($k in $pc.Keys) { if ([string]$pc[$k].seen -ge $keepPg) { $pcOut[$k] = $pc[$k] } }
+Write-Json $pcPath $pcOut
+} catch { [void]$failed.Add('Social/official step: ' + $_.Exception.Message) }
 $ytMissing = New-Object System.Collections.ArrayList
 for ($i = 0; $i -lt $YT.Count; $i++) {
   $u = $ytUrls[$i]

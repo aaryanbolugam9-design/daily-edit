@@ -193,6 +193,8 @@ h2{font-size:clamp(24px,2.6vw,30px);font-weight:800}
 .sheet{background:var(--card);color:var(--ink);max-width:720px;width:100%;border-radius:20px;overflow:auto;max-height:94vh;position:relative}
 .sheet .ph{border-radius:0;aspect-ratio:16/9}
 .sheet .body{padding:22px clamp(18px,4vw,36px) 30px}
+.sheet .full p{font-size:17px;line-height:1.62;margin:0 0 14px;white-space:pre-line;overflow-wrap:anywhere}
+.meta .off{font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin-left:6px;padding:1px 5px;border-radius:4px;border:1px solid currentColor;vertical-align:1px}
 .sheet h1{font-size:clamp(26px,3.4vw,34px);font-weight:800;margin:10px 0 14px}
 .sheet p{font-size:18px;line-height:1.55}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
@@ -427,7 +429,7 @@ function imgFail(im){const u=im.dataset.u||im.getAttribute('src')||'';BAD.add(u)
 document.addEventListener('error',e=>{const im=e.target;if(!(im instanceof HTMLImageElement))return;if(!im.dataset.u){imgFail(im);return}
  if(((!FILE&&!STATIC)||(FILE&&S.status))&&!im.dataset.p&&!im.dataset.u.includes('i.ytimg.com')){im.dataset.p='1';im.src=API+'/img?u='+encodeURIComponent(im.dataset.u)}else{imgFail(im)}},true);
 const saveBtn=k=>`<button class="save${isSaved(k)?' on':''}" data-save="${k}" aria-label="${isSaved(k)?'Remove from saved':'Save'}">${isSaved(k)?ICON.saved:ICON.save}</button>`;
-const meta=it=>`<div class="meta"><span class="cat ${it.desk}" style="--c:var(--${it.desk})">${esc(D[it.desk].name)}</span><span>${esc(it.isVideo?it.channel:it.source)}</span><span>${esc(ago(it.published))}</span></div>`;
+const meta=it=>`<div class="meta"><span class="cat ${it.desk}" style="--c:var(--${it.desk})">${esc(D[it.desk].name)}</span><span>${esc(it.isVideo?it.channel:it.source)}${it.official?'<b class="off">Official</b>':''}</span><span>${esc(ago(it.published))}</span></div>`;
 const card=it=>`<article class="card" data-open="${it.k}">${pic(it.image,it.desk)}${meta(it)}<h3>${esc(it.title)}</h3>${it.summary?`<p>${esc(it.summary)}</p>`:''}<div class="row"><span></span>${saveBtn(it.k)}</div></article>`;
 const mini=it=>`<article class="mini" data-open="${it.k}">${pic(it.image,it.desk)}<div>${meta(it)}<h3>${esc(it.title)}</h3></div></article>`;
 const item=it=>`<article class="item" data-open="${it.k}">${it.isVideo?`<div style="position:relative">${pic(thumb(it),it.desk)}<span class="play" style="width:36px;height:36px"></span></div>`:pic(it.image,it.desk)}<div>${meta(it)}<h3>${esc(it.title)}</h3>${it.summary?`<p>${esc(it.summary.slice(0,200))}</p>`:''}</div>${saveBtn(it.k)}</article>`;
@@ -666,10 +668,22 @@ function openReader(k){
  const ctx=[...document.querySelectorAll('#main [data-open]')].map(el=>el.dataset.open).filter((x,i,a)=>a.indexOf(x)===i&&BYK[x]&&!BYK[x].isVideo);
  RD.list=ctx.length?ctx:[k];RD.i=Math.max(0,RD.list.indexOf(k));showReader();$('rm').classList.add('show');document.body.style.overflow='hidden';
 }
+function readBody(it){
+ const ps=String(it.body||'').split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+ const note=it.via?`<p class="note">Full post from ${esc(it.source.replace(/ on Bluesky$/,''))} on ${esc(it.via)}, shown here in full.</p>`:it.official?`<p class="note">From the official ${esc(it.source)} website.</p>`:'';
+ if(ps.length)return note+`<div class="full">${ps.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`;
+ return it.summary?`<p>${esc(it.summary)}</p>`:'<p class="note">This source gives no summary in its feed.</p>';
+}
+function readLinks(it){
+ const a=(u,t,solid)=>`<a class="btn${solid?' solid':''}" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`;
+ if(it.via)return (it.link?a(it.link,'Linked article'):'')+a(it.url,'Original post');
+ if(it.official&&it.body)return a(it.url,'Open on '+it.source);
+ return a(it.url,'Read the full story at '+it.source,true);
+}
 function showReader(){
  const it=BYK[RD.list[RD.i]];if(!it)return closeReader();
  const rel=VIDS.filter(v=>v.desk===it.desk).filter(v=>{const w=it.title.toLowerCase().split(/\W+/).filter(x=>x.length>4);return w.some(x=>v.title.toLowerCase().includes(x))}).slice(0,6);
- $('rm').innerHTML=`<div class="sheet"><button class="btn icon x" id="rclose" aria-label="Close" style="background:rgba(0,0,0,.5)">✕</button>${pic(it.image,it.desk)}<div class="body">${meta(it)}<h1>${esc(it.title)}</h1>${it.summary?`<p>${esc(it.summary)}</p>`:'<p class="note">This source gives no summary in its feed.</p>'}<div class="acts"><a class="btn solid" href="${esc(it.url)}" target="_blank" rel="noopener">Read the full story at ${esc(it.source)} ↗</a><button class="btn" data-save="${it.k}">${isSaved(it.k)?'Saved':'Save'}</button><button class="btn" data-share="${it.k}">Share</button></div>${rel.length?`<h3 style="margin:26px 0 12px">Related videos</h3>${vrow(rel,'rel',!rel[0].short)}`:''}<div class="acts" style="justify-content:space-between"><button class="btn" id="rprev" ${RD.i?'':'disabled'}>‹ Previous story</button><button class="btn" id="rnext" ${RD.i<RD.list.length-1?'':'disabled'}>Next story ›</button></div></div></div>`;
+ $('rm').innerHTML=`<div class="sheet"><button class="btn icon x" id="rclose" aria-label="Close" style="background:rgba(0,0,0,.5)">✕</button>${pic(it.image,it.desk)}<div class="body">${meta(it)}<h1>${esc(it.title)}</h1>${readBody(it)}<div class="acts">${readLinks(it)}<button class="btn" data-save="${it.k}">${isSaved(it.k)?'Saved':'Save'}</button><button class="btn" data-share="${it.k}">Share</button></div>${rel.length?`<h3 style="margin:26px 0 12px">Related videos</h3>${vrow(rel,'rel',!rel[0].short)}`:''}<div class="acts" style="justify-content:space-between"><button class="btn" id="rprev" ${RD.i?'':'disabled'}>‹ Previous story</button><button class="btn" id="rnext" ${RD.i<RD.list.length-1?'':'disabled'}>Next story ›</button></div></div></div>`;
  $('rclose').onclick=closeReader;$('rprev').onclick=()=>{RD.i--;showReader()};$('rnext').onclick=()=>{RD.i++;showReader()};
  $('rm').querySelector('.sheet').scrollTop=0;
 }
