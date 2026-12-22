@@ -674,7 +674,7 @@ foreach ($s in $PAGES) {
   foreach ($l in $links) { [void]$want.Add(@{ url = $base + $l; src = $s }) }
 }
 $tenAgo = [DateTime]::UtcNow.AddDays(-10).ToString('yyyy-MM-ddTHH:mm:ssZ')
-foreach ($it in @($all | Where-Object { $_.official -and $_.published -and $_.published -ge $tenAgo })) { [void]$want.Add(@{ url = $it.url; item = $it }) }
+foreach ($it in @($all | Where-Object { $_.official -and $_.published -and $_.published -ge $tenAgo })) { [void]$want.Add(@{ url = $it.url; story = $it }) }
 $toRead = @($want | ForEach-Object { $_.url } | Where-Object { -not $pc.ContainsKey($_) -or [string]$pc[$_].v -ne '2' } | Select-Object -Unique | Select-Object -First 80)
 [void]$pgDiag.Add("want=$($want.Count) toRead=$($toRead.Count) cached=$($pc.Count)")
 if ($toRead.Count) { $pgs = Get-Many $toRead; [void]$pgDiag.Add("fetched=$($pgs.Count)"); foreach ($u in $toRead) { if ($pgs.ContainsKey($u)) { try { $pc[$u] = Read-Article $pgs[$u] } catch { [void]$pgDiag.Add("readfail $u $($_.Exception.Message)") } } } }
@@ -683,7 +683,7 @@ $threeWeeks = [DateTime]::UtcNow.AddDays(-21).ToString('yyyy-MM-ddTHH:mm:ssZ')
 $addedPg = @{}
 foreach ($w in $want) {
   $a = $pc[$w.url]; if (-not $a) { continue }
-  if ($w.item) { if ($a.body) { Set-Prop $w.item 'body' ([string]$a.body) }; if (-not $w.item.image -and $a.image) { Set-Prop $w.item 'image' ([string]$a.image) }; continue }
+  if ($w.story) { if ($a.body) { Set-Prop $w.story 'body' ([string]$a.body) }; if (-not $w.story.image -and $a.image) { Set-Prop $w.story 'image' ([string]$a.image) }; continue }
   if ($addedPg.ContainsKey($w.url)) { continue }; $addedPg[$w.url] = 1
   $s = $w.src
   $pub = [string]$a.published
