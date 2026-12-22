@@ -537,6 +537,7 @@ foreach ($s in $NEWS) {
   }
 }
 $vids = New-Object System.Collections.ArrayList
+$pgDiag = New-Object System.Collections.ArrayList
 try {
 # ---------------- social posts (Bluesky) and official newsrooms: shown in full inside the app ----------------
 # (X, Instagram and Threads only show posts to signed-in users, and Reddit blocks servers, so they can't be used)
@@ -669,7 +670,9 @@ foreach ($s in $PAGES) {
 $tenAgo = [DateTime]::UtcNow.AddDays(-10).ToString('yyyy-MM-ddTHH:mm:ssZ')
 foreach ($it in @($all | Where-Object { $_.official -and $_.published -and $_.published -ge $tenAgo })) { [void]$want.Add(@{ url = $it.url; item = $it }) }
 $toRead = @($want | ForEach-Object { $_.url } | Where-Object { -not $pc.ContainsKey($_) } | Select-Object -Unique | Select-Object -First 80)
-if ($toRead.Count) { $pgs = Get-Many $toRead; foreach ($u in $toRead) { if ($pgs.ContainsKey($u)) { $pc[$u] = Read-Article $pgs[$u] } } }
+[void]$pgDiag.Add("want=$($want.Count) toRead=$($toRead.Count) cached=$($pc.Count)")
+if ($toRead.Count) { $pgs = Get-Many $toRead; [void]$pgDiag.Add("fetched=$($pgs.Count)"); foreach ($u in $toRead) { if ($pgs.ContainsKey($u)) { try { $pc[$u] = Read-Article $pgs[$u] } catch { [void]$pgDiag.Add("readfail $u $($_.Exception.Message)") } } } }
+foreach ($s in $PAGES) { $mine = @($want | Where-Object { $_.src -and $_.src.n -eq $s.n }); $rd = @($mine | Where-Object { $pc.ContainsKey($_.url) }); $dt = @($rd | Where-Object { $pc[$_.url].published }); $bd = @($rd | Where-Object { $pc[$_.url].body }); [void]$pgDiag.Add("$($s.n): links=$($mine.Count) read=$($rd.Count) dated=$($dt.Count) text=$($bd.Count) first=$(if($mine.Count){$mine[0].url})") }
 $threeWeeks = [DateTime]::UtcNow.AddDays(-21).ToString('yyyy-MM-ddTHH:mm:ssZ')
 $addedPg = @{}
 foreach ($w in $want) {
@@ -886,6 +889,7 @@ $edition = [ordered]@{
   videos = $videos
   sourcesOk = $ok
   sourcesFailed = @($failed)
+  pagesInfo = @($pgDiag)
 }
 $total = 0; foreach ($d in $desks) { $total += $news[$d].Count }
 if ($total -gt 0) {
