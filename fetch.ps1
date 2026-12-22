@@ -642,7 +642,13 @@ function Read-Article([string]$h) {
   foreach ($pat in @('<meta[^>]+(?:property|name|itemprop)=["''](?:article:published_time|og:published_time|datePublished|pubdate|publish-date|date)["''][^>]*?content=["'']([^"'']+)', '"datePublished"\s*:\s*"([^"]+)"', '"publishedAt"\s*:\s*"([^"]+)"', '"publishDate"\s*:\s*"([^"]+)"', '"publishedDate"\s*:\s*"([^"]+)"', '"firstPublishedAt"\s*:\s*"([^"]+)"', '<time[^>]+datetime=["'']([^"'']+)')) {
     $m = [regex]::Match($h, $pat, 'IgnoreCase'); if ($m.Success) { $date = Parse-Date ($m.Groups[1].Value -replace '(\.\d{1,7})\d*', '$1'); if ($date) { break } }
   }
-  $x = [regex]::Replace($h, '(?is)<(script|style|noscript|svg|header|footer|nav|aside|form|button)\b[^>]*>.*?</\1>', ' ')
+  if (-not $date) {   # printed date in the story, e.g. "December 20, 2026" or "20 December 2026"
+    $vis = [regex]::Replace([regex]::Replace($h, '(?is)<(script|style|noscript|svg)\b[^>]*>.*?</\1>', ' '), '<[^>]+>', ' ')
+    $m = [regex]::Match($vis, '\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2}),?\s+(20\d\d)\b')
+    if ($m.Success) { $date = Parse-Date ("{0} {1} {2} 12:00 +0000" -f $m.Groups[2].Value, $m.Groups[1].Value, $m.Groups[3].Value) }
+    else { $m = [regex]::Match($vis, '\b(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(20\d\d)\b'); if ($m.Success) { $date = Parse-Date ("{0} {1} {2} 12:00 +0000" -f $m.Groups[1].Value, $m.Groups[2].Value, $m.Groups[3].Value) } }
+    if ($date -and $date -gt [DateTime]::UtcNow.AddDays(1).ToString('yyyy-MM-ddTHH:mm:ssZ')) { $date = $null }
+  }  $x = [regex]::Replace($h, '(?is)<(script|style|noscript|svg|header|footer|nav|aside|form|button)\b[^>]*>.*?</\1>', ' ')
   $scope = [regex]::Match($x, '(?is)<article\b[^>]*>(.*)</article>'); if (-not $scope.Success) { $scope = [regex]::Match($x, '(?is)<main\b[^>]*>(.*)</main>') }
   if ($scope.Success) { $x = $scope.Groups[1].Value }
   $paras = New-Object System.Collections.ArrayList; $seenP = @{}; $len = 0
@@ -652,7 +658,7 @@ function Read-Article([string]$h) {
     if ($t -match '(?i)cookie|subscribe|newsletter|all rights reserved|privacy policy|terms of (use|service)|sign up|enable javascript') { continue }
     $seenP[$t] = 1; [void]$paras.Add($t); $len += $t.Length; if ($len -gt 6000) { break }
   }
-  [ordered]@{ title = $title; summary = $desc; image = $img; published = $date; body = ($paras -join "`n`n"); seen = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ') }
+  [ordered]@{ title = $title; summary = $desc; image = $img; published = $date; body = ($paras -join "`n`n"); v = 2; seen = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ') }
 }
 $pcPath = Join-Path $dataDir 'pages-cache.json'
 $pc = @{}
@@ -669,7 +675,7 @@ foreach ($s in $PAGES) {
 }
 $tenAgo = [DateTime]::UtcNow.AddDays(-10).ToString('yyyy-MM-ddTHH:mm:ssZ')
 foreach ($it in @($all | Where-Object { $_.official -and $_.published -and $_.published -ge $tenAgo })) { [void]$want.Add(@{ url = $it.url; item = $it }) }
-$toRead = @($want | ForEach-Object { $_.url } | Where-Object { -not $pc.ContainsKey($_) } | Select-Object -Unique | Select-Object -First 80)
+$toRead = @($want | ForEach-Object { $_.url } | Where-Object { -not $pc.ContainsKey($_) -or [string]$pc[$_].v -ne '2' } | Select-Object -Unique | Select-Object -First 80)
 [void]$pgDiag.Add("want=$($want.Count) toRead=$($toRead.Count) cached=$($pc.Count)")
 if ($toRead.Count) { $pgs = Get-Many $toRead; [void]$pgDiag.Add("fetched=$($pgs.Count)"); foreach ($u in $toRead) { if ($pgs.ContainsKey($u)) { try { $pc[$u] = Read-Article $pgs[$u] } catch { [void]$pgDiag.Add("readfail $u $($_.Exception.Message)") } } } }
 foreach ($s in $PAGES) { $mine = @($want | Where-Object { $_.src -and $_.src.n -eq $s.n }); $rd = @($mine | Where-Object { $pc.ContainsKey($_.url) }); $dt = @($rd | Where-Object { $pc[$_.url].published }); $bd = @($rd | Where-Object { $pc[$_.url].body }); [void]$pgDiag.Add("$($s.n): links=$($mine.Count) read=$($rd.Count) dated=$($dt.Count) text=$($bd.Count) first=$(if($mine.Count){$mine[0].url})") }
@@ -680,11 +686,14 @@ foreach ($w in $want) {
   if ($w.item) { if ($a.body) { Set-Prop $w.item 'body' ([string]$a.body) }; if (-not $w.item.image -and $a.image) { Set-Prop $w.item 'image' ([string]$a.image) }; continue }
   if ($addedPg.ContainsKey($w.url)) { continue }; $addedPg[$w.url] = 1
   $s = $w.src
-  if (-not $a.title -or -not $a.published -or [string]$a.published -lt $threeWeeks) { continue }   # no real date = not shown (keeps dates honest)
+  $pub = [string]$a.published
+  $um = [regex]::Match($w.url, '/(20\d\d)[/-](\d{1,2})[/-](\d{1,2})(?:/|-|$)'); if ($um.Success) { try { $pub = (Get-Date -Year $um.Groups[1].Value -Month $um.Groups[2].Value -Day $um.Groups[3].Value -Hour 12 -Minute 0 -Second 0).ToString('yyyy-MM-ddT12:00:00Z') } catch {} }
+  elseif (-not $pub) { $um = [regex]::Match($w.url, '/(\d{1,2})-(\d{1,2})-(20\d\d)-'); if ($um.Success) { try { $pub = (Get-Date -Year $um.Groups[3].Value -Month $um.Groups[2].Value -Day $um.Groups[1].Value).ToString('yyyy-MM-ddT12:00:00Z') } catch {} } }
+  if (-not $a.title -or -not $pub -or $pub -lt $threeWeeks) { continue }   # no real date = not shown (keeps dates honest)
   if ($s.ft -and $a.title -notmatch $s.ft) { continue }
   if ($s.f -and "$($a.title) $($a.summary)" -notmatch $s.f) { continue }
   $sum = if ($a.summary) { [string]$a.summary } else { Clean-Text ([string]$a.body) 320 }
-  [void]$all.Add([ordered]@{ title = [string]$a.title; url = $w.url; source = $s.n; desk = $s.d; published = [string]$a.published; image = $a.image; summary = $sum; body = [string]$a.body; official = $true })
+  [void]$all.Add([ordered]@{ title = [string]$a.title; url = $w.url; source = $s.n; desk = $s.d; published = $pub; image = $a.image; summary = $sum; body = [string]$a.body; official = $true })
 }
 $keepPg = [DateTime]::UtcNow.AddDays(-30).ToString('yyyy-MM-ddTHH:mm:ssZ'); $pcOut = @{}
 foreach ($k in $pc.Keys) { if ([string]$pc[$k].seen -ge $keepPg) { $pcOut[$k] = $pc[$k] } }
@@ -867,7 +876,8 @@ foreach ($d in $desks) {
   foreach ($it in $list) { $s = $it.source; if ([int]$per[$s] -lt $cap) { $per[$s] = 1 + [int]$per[$s]; [void]$pick.Add($it) } else { [void]$rest.Add($it) } }
   foreach ($it in $rest) { if ($pick.Count -ge 50) { break }; [void]$pick.Add($it) }
   # official websites and social posts are kept in every section (up to 8 each), then the rest by the fair mix
-  $must = @(@($list | Where-Object { $_.official } | Select-Object -First 8) + @($list | Where-Object { $_.via } | Select-Object -First 8))
+  function Take-Varied($items, [int]$max, [int]$per) { $cnt = @{}; $out = New-Object System.Collections.ArrayList; foreach ($x in $items) { if ($out.Count -ge $max) { break }; if ([int]$cnt[$x.source] -lt $per) { $cnt[$x.source] = 1 + [int]$cnt[$x.source]; [void]$out.Add($x) } }; @($out) }
+  $must = @(@(Take-Varied @($list | Where-Object { $_.official }) 8 2) + @(Take-Varied @($list | Where-Object { $_.via }) 8 2))
   $mustU = @{}; foreach ($it in $must) { $mustU[$it.url] = 1 }
   $final = @($must) + @($pick | Where-Object { -not $mustU.ContainsKey($_.url) } | Select-Object -First ([Math]::Max(0, 50 - $must.Count)))
   $news[$d] = @($final | Sort-Object { if ($_.published) { $_.published } else { '0' } } -Descending)
