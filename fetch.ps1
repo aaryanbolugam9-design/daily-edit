@@ -856,7 +856,8 @@ $now = [DateTime]::UtcNow
 $news = [ordered]@{}; $videos = [ordered]@{}
 foreach ($d in $desks) {
   $seen = @{}
-  $list = @($all | Where-Object { $_.desk -eq $d } | Sort-Object { if ($_.published) { $_.published } else { '0' } } -Descending | Where-Object {
+  $tooOld = [DateTime]::UtcNow.AddDays(-45).ToString('yyyy-MM-ddTHH:mm:ssZ')
+  $list = @($all | Where-Object { $_.desk -eq $d -and $_.published -and $_.published -ge $tooOld } | Sort-Object { if ($_.published) { $_.published } else { '0' } } -Descending | Where-Object {
     $k = ($_.title.ToLower() -replace '[^a-z0-9]', ''); $u = $_.url
     if ($seen.ContainsKey($k) -or $seen.ContainsKey($u)) { $false } else { $seen[$k] = 1; $seen[$u] = 1; $true }
   })
@@ -865,7 +866,11 @@ foreach ($d in $desks) {
   $per = @{}; $pick = New-Object System.Collections.ArrayList; $rest = New-Object System.Collections.ArrayList
   foreach ($it in $list) { $s = $it.source; if ([int]$per[$s] -lt $cap) { $per[$s] = 1 + [int]$per[$s]; [void]$pick.Add($it) } else { [void]$rest.Add($it) } }
   foreach ($it in $rest) { if ($pick.Count -ge 50) { break }; [void]$pick.Add($it) }
-  $news[$d] = @($pick | Select-Object -First 50 | Sort-Object { if ($_.published) { $_.published } else { '0' } } -Descending)
+  # official websites and social posts are kept in every section (up to 8 each), then the rest by the fair mix
+  $must = @(@($list | Where-Object { $_.official } | Select-Object -First 8) + @($list | Where-Object { $_.via } | Select-Object -First 8))
+  $mustU = @{}; foreach ($it in $must) { $mustU[$it.url] = 1 }
+  $final = @($must) + @($pick | Where-Object { -not $mustU.ContainsKey($_.url) } | Select-Object -First ([Math]::Max(0, 50 - $must.Count)))
+  $news[$d] = @($final | Sort-Object { if ($_.published) { $_.published } else { '0' } } -Descending)
   $vs = @{}
   $pool = @($vids | Where-Object { $_.desk -eq $d -and $_.published -and $_.published -ge $now.AddDays(-45).ToString('yyyy-MM-ddTHH:mm:ssZ') } | Sort-Object { $_.published } -Descending | Where-Object { if ($vs.ContainsKey($_.id)) { $false } else { $vs[$_.id] = 1; $true } })
   # a fair mix: up to 36 regular videos, Shorts fill the rest of the 60
