@@ -568,6 +568,7 @@ $SOCIAL = @(
   @{ d='f1'; n='RaceFans'; h='racefans.net'; f=$F1WORDS }
   @{ d='f1'; n='Chris Medland'; h='chrismedlandf1.bsky.social' }
 )
+function Set-Prop($x, [string]$k, $v) { if ($x -is [Collections.IDictionary]) { $x[$k] = $v } else { $x | Add-Member -Force -NotePropertyName $k -NotePropertyValue $v } }
 function Bsky-Url($h) { "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=$h&limit=40&filter=posts_no_replies" }
 $bsText = Get-Many @($SOCIAL | ForEach-Object { Bsky-Url $_.h } | Select-Object -Unique)
 $weekAgo = [DateTime]::UtcNow.AddDays(-7).ToString('yyyy-MM-ddTHH:mm:ssZ')
@@ -593,6 +594,7 @@ foreach ($s in $SOCIAL) {
     $flat = [regex]::Replace($text, '\s+', ' ').Trim()
     if ($ext -and $ext.title) { $title = Clean-Text ([string]$ext.title) 200 }
     else { $m1 = [regex]::Match($flat, '^.{20,160}?[.!?](?=\s|$)'); $title = if ($m1.Success) { $m1.Value.Trim() } else { Clean-Text $flat 140 } }
+    $title = ($title -replace '\s*(Read more|More|Full story|Link)\s*:?\s*(https?://)?\S+\.\S+\s*$', '' -replace '\s*https?://\S+\s*$', '').Trim()
     if (-not $title -or $title.Length -lt 15 -or $title -match $JUNK) { continue }
     $parts = New-Object System.Collections.ArrayList
     if ($text) { [void]$parts.Add($text) }
@@ -614,7 +616,6 @@ $PAGES = @(
   @{ d='sneakers'; n='Nike'; u='https://about.nike.com/en/newsroom'; l='^/en/newsroom/releases/[a-z0-9-]+/?$' }
   @{ d='sneakers'; n='PUMA'; u='https://about.puma.com/en/newsroom'; l='^/en/newsroom/[a-z-]+/\d{4}/[a-z0-9-]+' }
   @{ d='fashion'; n='LVMH'; u='https://www.lvmh.com/en/news-lvmh'; l='^/en/news-lvmh/[a-z0-9-]+/?$' }
-  @{ d='watches'; n='Seiko'; u='https://www.seikowatches.com/global-en/news'; l='^/global-en/news/[a-z0-9-]+/?$' }
   @{ d='anime'; n='VIZ'; u='https://www.viz.com/blog'; l='^/blog/posts/[a-z0-9-]+/?$' }
   @{ d='f1'; n='Williams Racing'; u='https://www.williamsf1.com/news'; l='^/articles/[0-9a-f-]{36}/[a-z0-9-]+/?$' }
   @{ d='f1'; n='Mercedes-AMG F1'; u='https://www.mercedesamgf1.com/news'; l='^/news/[a-z0-9-]+/?$' }
@@ -673,7 +674,7 @@ $threeWeeks = [DateTime]::UtcNow.AddDays(-21).ToString('yyyy-MM-ddTHH:mm:ssZ')
 $addedPg = @{}
 foreach ($w in $want) {
   $a = $pc[$w.url]; if (-not $a) { continue }
-  if ($w.item) { if ($a.body) { $w.item.body = [string]$a.body }; if (-not $w.item.image -and $a.image) { $w.item.image = [string]$a.image }; continue }
+  if ($w.item) { if ($a.body) { Set-Prop $w.item 'body' ([string]$a.body) }; if (-not $w.item.image -and $a.image) { Set-Prop $w.item 'image' ([string]$a.image) }; continue }
   if ($addedPg.ContainsKey($w.url)) { continue }; $addedPg[$w.url] = 1
   $s = $w.src
   if (-not $a.title -or -not $a.published -or [string]$a.published -lt $threeWeeks) { continue }   # no real date = not shown (keeps dates honest)
