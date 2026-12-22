@@ -476,15 +476,15 @@ const V={
  },
  latest(){
   let list=[...NEWS,...VIDS.filter(v=>!v.short)].filter(x=>S.filter==='all'||x.desk===S.filter).sort((a,b)=>String(b.published||'').localeCompare(String(a.published||'')));
-  return `<div class="sechead"><h2>Latest</h2><span class="note">${list.length} stories and videos</span></div>${chipsRow()}<div class="list">${list.slice(0,150).map(item).join('')}</div>`;
+  return `<div class="sechead"><h2>Latest</h2><span class="note">${list.length} stories and videos</span></div>${chipsRow()}<div class="list">${list.slice(0,300).map(item).join('')}</div>`;
  },
  desk(id){
-  const d=D[id],ns=NEWS.filter(n=>n.desk===id),sh=shortsList(id).slice(0,20),lg=longList(id).slice(0,12);
+  const d=D[id],ns=NEWS.filter(n=>n.desk===id),sh=shortsList(id).slice(0,60),lg=longList(id).slice(0,60);
   const bg=ns.find(n=>n.image)?.image;
   let h=`<section class="band" style="--c:var(--${id})">${bg?`<img src="${esc(bg)}" alt="" referrerpolicy="no-referrer"${bg.startsWith('data:')?'':` data-u="${esc(bg)}"`}>`:''}<h1>${esc(d.long)}</h1><p>${esc(d.blurb)}</p><p class="note" style="color:#fff;opacity:.8">${ns.length} stories · ${sh.length+lg.length} videos</p></section>`;
   if(sh.length)h+=`<section class="sec"><div class="sechead"><h2>Shorts</h2><a href="#shorts" data-filterlink="${id}">Watch in the Shorts feed →</a></div>${vrow(sh,'desk-sh')}</section>`;
-  if(ns.length)h+=`<section class="sec"><div class="sechead"><h2>Stories</h2></div><div class="grid">${ns.map(card).join('')}</div></section>`;
   if(lg.length)h+=`<section class="sec"><div class="sechead"><h2>Videos</h2></div>${vrow(lg,'desk-lg',true)}</section>`;
+  if(ns.length)h+=`<section class="sec"><div class="sechead"><h2>Stories</h2></div><div class="grid">${ns.map(card).join('')}</div></section>`;
   return h||empty('Nothing here yet.');
  },
  trending(){

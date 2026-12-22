@@ -23,6 +23,12 @@ $F1WORDS = '\bF1\b|Formula 1|Formula One|Grand Prix|\bGP\b|Verstappen|Hamilton|L
 $FRAG = 'fragrances?|perfumes?|parfums?|colognes?|eau de|scents?|perfumer|\bnotes? of\b'
 $ANIME = '\b(anime|manga|crunchyroll|studio ghibli|ghibli|one piece|demon slayer|jujutsu kaisen|naruto|dragon ball|attack on titan|chainsaw man|solo leveling|my hero academia|spy x family|bleach|frieren|dandadan|isekai|shonen|shōnen)\b'
 $JUNK = '(?i)\b(horoscopes?|zodiac|astrology|tarot|crossword|wordle|connections hint|sex positions?|recipe)\b|daily horoscope'
+$AIT = '\bA\.?I\b|artificial intelligence|OpenAI|ChatGPT|\bGPT|Gemini|Claude|Anthropic|Copilot|\bLLMs?\b|chatbot|DeepMind|machine learning|Nvidia|Mistral|\bSiri\b|humanoid'
+$F1T = '\bF1\b|Formula (1|One)\b'
+$SNKT = 'sneaker|Air Jordan|Air Max|Air Force 1|\bDunks?\b|Yeezy|New Balance|running shoes?|\bkicks\b|Nike|adidas|ASICS|\bHoka\b|Saucony|\bPuma\b|Converse|Salomon'
+$WATT = '\bwatches\b|wristwatch|chronograph|timepiece|Rolex|\bOmega\b|Patek|Audemars|\bTudor\b|Seiko|\bCasio\b|G-Shock|Breitling|TAG Heuer|\bIWC\b|Longines|Tissot|Hublot|Swatch'
+$FASHT = 'fashion|style|outfit|dress|designer|runway|couture|wear\b|\bbags?\b|shoes?|\btrends?\b|collection|jacket|\bcoats?\b|jeans|Chanel|Dior|Gucci|Prada|Vuitton'
+$FILMT = 'film|movie|series|season|episode|trailer|teaser|box office|Netflix|Disney|Marvel|\bHBO\b|Prime Video|Apple TV|\bOTT\b|premiere|director|sequel|review|\bcast\b|Oscar'
 $NEWS = @(
   @{ d='ai'; n='The Verge'; u='https://www.theverge.com/rss/ai-artificial-intelligence/index.xml' }
   @{ d='ai'; n='TechCrunch'; u='https://techcrunch.com/category/artificial-intelligence/feed/' }
@@ -126,6 +132,168 @@ $NEWS = @(
   @{ d='f1'; n='Motorsport Week'; u='https://www.motorsportweek.com/feed/'; ft=$F1WORDS }
   @{ d='f1'; n='F1i'; u='https://f1i.com/feed' }
   @{ d='f1'; n='F1 Oversteer'; u='https://f1oversteer.com/feed/' }
+  # ---- round 4: tested on GitHub before adding ----
+  @{ d='ai'; n='MIT News'; u='https://news.mit.edu/topic/mitartificial-intelligence2-rss.xml' }
+  @{ d='ai'; n='ScienceDaily'; u='https://www.sciencedaily.com/rss/computers_math/artificial_intelligence.xml' }
+  @{ d='ai'; n='Berkeley AI Research'; u='https://bair.berkeley.edu/blog/feed.xml' }
+  @{ d='ai'; n='CNBC'; u='https://www.cnbc.com/id/19854910/device/rss/rss.html'; ft=$AIT }
+  @{ d='ai'; n='The Guardian'; u='https://www.theguardian.com/technology/artificialintelligenceai/rss' }
+  @{ d='ai'; n='BBC News'; u='https://feeds.bbci.co.uk/news/technology/rss.xml'; ft=$AIT }
+  @{ d='ai'; n='IEEE Spectrum'; u='https://spectrum.ieee.org/feeds/topic/artificial-intelligence.rss' }
+  @{ d='ai'; n='Techmeme'; u='https://www.techmeme.com/feed.xml'; ft=$AIT }
+  @{ d='ai'; n='9to5Google'; u='https://9to5google.com/feed/'; ft=$AIT }
+  @{ d='ai'; n='9to5Mac'; u='https://9to5mac.com/feed/'; ft=$AIT }
+  @{ d='ai'; n='MacRumors'; u='https://www.macrumors.com/macrumors.xml'; ft=$AIT }
+  @{ d='ai'; n='Tom''s Hardware'; u='https://www.tomshardware.com/feeds/all'; ft=$AIT }
+  @{ d='ai'; n='Tom''s Guide'; u='https://www.tomsguide.com/feeds/all'; ft=$AIT }
+  @{ d='ai'; n='Digital Trends'; u='https://www.digitaltrends.com/feed/'; ft=$AIT }
+  @{ d='ai'; n='Mashable'; u='https://mashable.com/feeds/rss/all'; ft=$AIT }
+  @{ d='ai'; n='CNET'; u='https://www.cnet.com/rss/news/'; ft=$AIT }
+  @{ d='ai'; n='Fast Company'; u='https://www.fastcompany.com/technology/rss'; ft=$AIT }
+  @{ d='ai'; n='TLDR AI'; u='https://tldr.tech/api/rss/ai' }
+  @{ d='ai'; n='KDnuggets'; u='https://www.kdnuggets.com/feed' }
+  @{ d='ai'; n='Towards Data Science'; u='https://towardsdatascience.com/feed/' }
+  @{ d='ai'; n='Mint'; u='https://www.livemint.com/rss/AI' }
+  @{ d='ai'; n='Gadgets 360'; u='https://feeds.feedburner.com/gadgets360-latest'; ft=$AIT }
+  @{ d='ai'; n='Inc42'; u='https://inc42.com/feed/'; ft=$AIT }
+  @{ d='ai'; n='YourStory'; u='https://yourstory.com/feed'; ft=$AIT }
+  @{ d='ai'; n='Interconnects'; u='https://www.interconnects.ai/feed' }
+  @{ d='ai'; n='Latent Space'; u='https://www.latent.space/feed' }
+  @{ d='ai'; n='One Useful Thing'; u='https://www.oneusefulthing.org/feed' }
+  @{ d='ai'; n='Google Research'; u='https://research.google/blog/rss/'; o=1 }
+  @{ d='ai'; n='Microsoft Research'; u='https://www.microsoft.com/en-us/research/feed/'; o=1 }
+  @{ d='ai'; n='GitHub'; u='https://github.blog/ai-and-ml/feed/'; o=1 }
+  @{ d='ai'; n='BleepingComputer'; u='https://www.bleepingcomputer.com/feed/'; ft=$AIT }
+  @{ d='ai'; n='Android Authority'; u='https://www.androidauthority.com/feed/'; ft=$AIT }
+  @{ d='ai'; n='404 Media'; u='https://www.404media.co/rss/'; ft=$AIT }
+  @{ d='ai'; n='Rest of World'; u='https://restofworld.org/feed/latest/'; ft=$AIT }
+  @{ d='fashion'; n='The Guardian'; u='https://www.theguardian.com/fashion/rss' }
+  @{ d='fashion'; n='The New York Times'; u='https://rss.nytimes.com/services/xml/rss/nyt/FashionandStyle.xml'; ft=$FASHT }
+  @{ d='fashion'; n='Harper''s Bazaar UK'; u='https://www.harpersbazaar.com/uk/rss/all.xml/'; ft=$FASHT }
+  @{ d='fashion'; n='ELLE UK'; u='https://www.elle.com/uk/rss/all.xml/'; ft=$FASHT }
+  @{ d='fashion'; n='Town & Country'; u='https://www.townandcountrymag.com/rss/all.xml/'; ft=$FASHT }
+  @{ d='fashion'; n='AnOther'; u='https://www.anothermag.com/rss'; ft=$FASHT }
+  @{ d='fashion'; n='PurseBlog'; u='https://www.purseblog.com/feed/' }
+  @{ d='fashion'; n='The Modest Man'; u='https://www.themodestman.com/feed/' }
+  @{ d='fashion'; n='Gentleman''s Gazette'; u='https://www.gentlemansgazette.com/feed/' }
+  @{ d='fashion'; n='Put This On'; u='https://putthison.com/feed/' }
+  @{ d='fashion'; n='Heddels'; u='https://www.heddels.com/feed/' }
+  @{ d='fashion'; n='Fashion Gone Rogue'; u='https://www.fashiongonerogue.com/feed/' }
+  @{ d='fashion'; n='Vogue Hong Kong'; u='https://www.voguehk.com/en/feed/'; ft=$FASHT }
+  @{ d='fashion'; n='NYLON'; u='https://www.nylon.com/rss'; ft=$FASHT }
+  @{ d='fashion'; n='The Zoe Report'; u='https://www.thezoereport.com/rss'; ft=$FASHT }
+  @{ d='fashion'; n='Bustle'; u='https://www.bustle.com/rss'; ft=$FASHT }
+  @{ d='fashion'; n='Grazia'; u='https://graziamagazine.com/us/feed/'; ft=$FASHT }
+  @{ d='fashion'; n='Times of India'; u='https://timesofindia.indiatimes.com/rssfeeds/2886704.cms'; ft=$FASHT }
+  @{ d='sneakers'; n='Sole Retriever'; u='https://www.soleretriever.com/rss.xml' }
+  @{ d='sneakers'; n='Sneaker History'; u='https://sneakerhistory.com/feed/' }
+  @{ d='sneakers'; n='Sports Illustrated Kicks'; u='https://www.si.com/fannation/sneakers/feed' }
+  @{ d='sneakers'; n='Sneaker Fortress'; u='https://sneakerfortress.com/feed' }
+  @{ d='sneakers'; n='Road Trail Run'; u='https://www.roadtrailrun.com/feeds/posts/default' }
+  @{ d='sneakers'; n='WWD'; u='https://wwd.com/footwear-news/feed/' }
+  @{ d='sneakers'; n='iRunFar'; u='https://www.irunfar.com/feed'; ft=$SNKT }
+  @{ d='sneakers'; n='InsideHook'; u='https://www.insidehook.com/feed'; ft=$SNKT }
+  @{ d='sneakers'; n='HiConsumption'; u='https://hiconsumption.com/feed/'; ft=$SNKT }
+  @{ d='sneakers'; n='Gear Patrol'; u='https://www.gearpatrol.com/feed/'; ft=$SNKT }
+  @{ d='sneakers'; n='Outside'; u='https://www.outsideonline.com/feed/'; ft=$SNKT }
+  @{ d='sneakers'; n='Men''s Health'; u='https://www.menshealth.com/rss/all.xml/'; ft=$SNKT }
+  @{ d='sneakers'; n='Maxim'; u='https://www.maxim.com/feed/'; ft=$SNKT }
+  @{ d='sneakers'; n='Boardroom'; u='https://boardroom.tv/feed/'; ft=$SNKT }
+  @{ d='sneakers'; n='GQ'; u='https://www.gq.com/feed/rss'; ft=$SNKT }
+  @{ d='sneakers'; n='GQ UK'; u='https://www.gq-magazine.co.uk/feed/rss'; ft=$SNKT }
+  @{ d='sneakers'; n='Highsnobiety'; u='https://www.highsnobiety.com/feed/'; ft=$SNKT }
+  @{ d='fragrance'; n='Persolaise'; u='https://persolaise.com/feed' }
+  @{ d='fragrance'; n='Perfume Shrine'; u='https://perfumeshrine.blogspot.com/feeds/posts/default' }
+  @{ d='fragrance'; n='The Black Narcissus'; u='https://theblacknarcissus.com/feed/' }
+  @{ d='fragrance'; n='I Scent You A Day'; u='https://iscentyouaday.com/feed/' }
+  @{ d='fragrance'; n='Perfumer & Flavorist'; u='https://www.perfumerflavorist.com/rss' }
+  @{ d='fragrance'; n='Global Cosmetic Industry'; u='https://www.gcimagazine.com/rss'; ft=$FRAG }
+  @{ d='fragrance'; n='Moodie Davitt Report'; u='https://www.moodiedavittreport.com/feed/'; ft=$FRAG }
+  @{ d='fragrance'; n='NewBeauty'; u='https://www.newbeauty.com/feed/'; ft=$FRAG }
+  @{ d='fragrance'; n='Hypebae'; u='https://hypebae.com/beauty/feed'; ft=$FRAG }
+  @{ d='fragrance'; n='Who What Wear'; u='https://www.whowhatwear.com/rss'; ft=$FRAG }
+  @{ d='fragrance'; n='GQ UK'; u='https://www.gq-magazine.co.uk/feed/rss'; ft=$FRAG }
+  @{ d='fragrance'; n='Vogue India'; u='https://www.vogue.in/feed/rss'; ft=$FRAG }
+  @{ d='fragrance'; n='Town & Country'; u='https://www.townandcountrymag.com/rss/all.xml/'; ft=$FRAG }
+  @{ d='fragrance'; n='Cosmopolitan'; u='https://www.cosmopolitan.com/rss/all.xml/'; ft=$FRAG }
+  @{ d='fragrance'; n='Women''s Health'; u='https://www.womenshealthmag.com/rss/all.xml/'; ft=$FRAG }
+  @{ d='fragrance'; n='FashionBeans'; u='https://www.fashionbeans.com/feed/'; ft=$FRAG }
+  @{ d='fragrance'; n='Refinery29'; u='https://www.refinery29.com/rss.xml'; ft=$FRAG }
+  @{ d='fragrance'; n='Teen Vogue'; u='https://www.teenvogue.com/feed/rss'; ft=$FRAG }
+  @{ d='fragrance'; n='ELLE UK'; u='https://www.elle.com/uk/rss/all.xml/'; ft=$FRAG }
+  @{ d='fragrance'; n='Harper''s Bazaar UK'; u='https://www.harpersbazaar.com/uk/rss/all.xml/'; ft=$FRAG }
+  @{ d='fragrance'; n='Bustle'; u='https://www.bustle.com/rss'; ft=$FRAG }
+  @{ d='fragrance'; n='The Zoe Report'; u='https://www.thezoereport.com/rss'; ft=$FRAG }
+  @{ d='watches'; n='Deployant'; u='https://deployant.com/feed/' }
+  @{ d='watches'; n='Two Broke Watch Snobs'; u='https://twobrokewatchsnobs.com/feed/' }
+  @{ d='watches'; n='Watch Collecting Lifestyle'; u='https://www.watchcollectinglifestyle.com/home?format=rss' }
+  @{ d='watches'; n='Swisswatches Magazine'; u='https://swisswatches-magazine.com/feed/' }
+  @{ d='watches'; n='G-Central'; u='https://www.g-central.com/feed/' }
+  @{ d='watches'; n='WristReview'; u='https://wristreview.com/feed/' }
+  @{ d='watches'; n='12&60'; u='https://12and60.com/feed/' }
+  @{ d='watches'; n='WatchGecko'; u='https://www.watchgecko.com/blogs/magazine.atom' }
+  @{ d='watches'; n='Teddy Baldassarre'; u='https://teddybaldassarre.com/blogs/watches.atom' }
+  @{ d='watches'; n='Hypebeast'; u='https://hypebeast.com/feed'; ft=$WATT }
+  @{ d='watches'; n='Highsnobiety'; u='https://www.highsnobiety.com/feed/'; ft=$WATT }
+  @{ d='watches'; n='HiConsumption'; u='https://hiconsumption.com/feed/'; ft=$WATT }
+  @{ d='watches'; n='InsideHook'; u='https://www.insidehook.com/feed'; ft=$WATT }
+  @{ d='watches'; n='Cool Material'; u='https://coolmaterial.com/feed/'; ft=$WATT }
+  @{ d='watches'; n='Men''s Health'; u='https://www.menshealth.com/rss/all.xml/'; ft=$WATT }
+  @{ d='watches'; n='Town & Country'; u='https://www.townandcountrymag.com/rss/all.xml/'; ft=$WATT }
+  @{ d='watches'; n='Maxim'; u='https://www.maxim.com/feed/'; ft=$WATT }
+  @{ d='watches'; n='GQ UK'; u='https://www.gq-magazine.co.uk/feed/rss'; ft=$WATT }
+  @{ d='screen'; n='The Hollywood Reporter'; u='https://www.hollywoodreporter.com/feed/' }
+  @{ d='screen'; n='FirstShowing'; u='https://www.firstshowing.net/feed/' }
+  @{ d='screen'; n='Dark Horizons'; u='https://www.darkhorizons.com/feed/' }
+  @{ d='screen'; n='SuperHeroHype'; u='https://www.superherohype.com/feed' }
+  @{ d='screen'; n='ComicBookMovie'; u='https://comicbookmovie.com/rss/' }
+  @{ d='screen'; n='Bleeding Cool'; u='https://bleedingcool.com/feed/'; ft=$FILMT }
+  @{ d='screen'; n='RogerEbert.com'; u='https://www.rogerebert.com/feed' }
+  @{ d='screen'; n='The Guardian Film'; u='https://www.theguardian.com/film/rss' }
+  @{ d='screen'; n='The Guardian TV'; u='https://www.theguardian.com/tv-and-radio/rss' }
+  @{ d='screen'; n='BBC News'; u='https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml'; ft=$FILMT }
+  @{ d='screen'; n='Cinema Express'; u='https://www.cinemaexpress.com/feed' }
+  @{ d='screen'; n='123telugu'; u='https://www.123telugu.com/feed'; ft=$FILMT }
+  @{ d='screen'; n='Telugu360'; u='https://www.telugu360.com/feed/'; ft=$FILMT }
+  @{ d='screen'; n='Bollywood Hungama'; u='https://www.bollywoodhungama.com/rss/news.xml' }
+  @{ d='screen'; n='The Hindu'; u='https://www.thehindu.com/entertainment/movies/feeder/default.rss' }
+  @{ d='screen'; n='Soompi'; u='https://www.soompi.com/feed'; ft='drama|film|movie|series|episode|premiere' }
+  @{ d='screen'; n='Decider'; u='https://decider.com/feed/' }
+  @{ d='screen'; n='TV Insider'; u='https://www.tvinsider.com/feed/' }
+  @{ d='screen'; n='Dread Central'; u='https://www.dreadcentral.com/feed/' }
+  @{ d='screen'; n='Awards Daily'; u='https://www.awardsdaily.com/feed/' }
+  @{ d='screen'; n='Gold Derby'; u='https://www.goldderby.com/feed/' }
+  @{ d='screen'; n='World of Reel'; u='https://www.worldofreel.com/blog?format=rss' }
+  @{ d='screen'; n='The Film Stage'; u='https://thefilmstage.com/feed/' }
+  @{ d='screen'; n='io9'; u='https://gizmodo.com/io9/feed' }
+  @{ d='anime'; n='Anime Hunch'; u='https://animehunch.com/feed/' }
+  @{ d='anime'; n='AnimeTV'; u='https://animetv-jp.net/feed/' }
+  @{ d='anime'; n='Game Rant'; u='https://gamerant.com/feed/anime/' }
+  @{ d='anime'; n='MangaThrill'; u='https://mangathrill.com/feed/' }
+  @{ d='anime'; n='TheOASG'; u='https://www.theoasg.com/feed' }
+  @{ d='anime'; n='SoraNews24'; u='https://soranews24.com/feed/'; ft=$ANIME }
+  @{ d='anime'; n='Tokyo Weekender'; u='https://www.tokyoweekender.com/feed/'; ft=$ANIME }
+  @{ d='anime'; n='But Why Tho?'; u='https://butwhytho.net/feed/'; ft=$ANIME }
+  @{ d='anime'; n='Gematsu'; u='https://www.gematsu.com/feed'; ft=$ANIME }
+  @{ d='anime'; n='FandomWire'; u='https://fandomwire.com/feed/'; ft=$ANIME }
+  @{ d='anime'; n='AIPT'; u='https://aiptcomics.com/feed/'; ft=$ANIME }
+  @{ d='anime'; n='ComicBook.com'; u='https://comicbook.com/feed/'; ft=$ANIME }
+  @{ d='anime'; n='Bleeding Cool'; u='https://bleedingcool.com/feed/'; ft=$ANIME }
+  @{ d='anime'; n='Cartoon Brew'; u='https://www.cartoonbrew.com/feed'; ft=$ANIME }
+  @{ d='anime'; n='Animation World Network'; u='https://www.awn.com/news/rss.xml'; ft=$ANIME }
+  @{ d='f1'; n='The Race'; u='https://www.the-race.com/rss/'; ft=$F1WORDS }
+  @{ d='f1'; n='GrandPrix.com'; u='https://www.grandprix.com/rss.xml'; ft=$F1WORDS }
+  @{ d='f1'; n='The Independent'; u='https://www.independent.co.uk/f1/rss' }
+  @{ d='f1'; n='Daily Mail'; u='https://www.dailymail.co.uk/sport/formulaone/index.rss' }
+  @{ d='f1'; n='FormulaRapida'; u='https://www.formularapida.net/en/feed/'; ft='\bF1\b|Formula (1|One)\b|Verstappen|Hamilton|Leclerc|Norris|Piastri|Russell|Alonso|Antonelli|Sainz|Albon' }
+  @{ d='f1'; n='F1-Fansite'; u='https://www.f1-fansite.com/feed/' }
+  @{ d='f1'; n='TheJudge13'; u='https://thejudge13.com/feed/'; ft=$F1WORDS }
+  @{ d='f1'; n='Joe Saward'; u='https://joesaward.wordpress.com/feed/' }
+  @{ d='f1'; n='Pit Debrief'; u='https://www.pitdebrief.com/feed/'; ft=$F1T }
+  @{ d='f1'; n='Beyond the Flag'; u='https://beyondtheflag.com/feed/'; ft=$F1T }
+  @{ d='f1'; n='Road & Track'; u='https://www.roadandtrack.com/rss/all.xml/'; ft=$F1T }
+  @{ d='f1'; n='Car and Driver'; u='https://www.caranddriver.com/rss/all.xml/'; ft=$F1T }
+  @{ d='f1'; n='Jalopnik'; u='https://jalopnik.com/rss'; ft=$F1T }
   # ---- official newsrooms (feeds) ----
   @{ d='ai'; n='NVIDIA Newsroom'; u='https://nvidianews.nvidia.com/releases.xml'; o=1; f='\bAI\b|artificial intelligence|model|LLM|agent|robot|generative|GPU|supercomput' }
   @{ d='ai'; n='Apple Newsroom'; u='https://www.apple.com/newsroom/rss-feed.rss'; o=1; f='\bAI\b|Apple Intelligence|Siri|machine learning|ChatGPT|Gemini' }
@@ -384,6 +552,116 @@ $YT = @(
   @{ d='f1'; n='McLaren'; id='UC8dxVgZl9u5HeCOXnosCtuQ' }
   @{ d='f1'; n='Ferrari'; id='UCd8iY-kEHtaB8qt8MH--zGw'; f=$F1WORDS }
   @{ d='f1'; n='F1 Academy'; id='UCNtiHO5dvgowvZScesaKUqA' }
+  # ---- round 4: tested on GitHub before adding ----
+  @{ d='ai'; n='Lex Clips'; id='UCJIfeSCssxSC_Dhc5s7woww'; f=$AIT }
+  @{ d='ai'; n='No Priors'; id='UCSI7h9hydQ40K5MJHnCrQvw' }
+  @{ d='ai'; n='Latent Space'; id='UCxBcwypKK-W3GHd_RZ9FZrQ' }
+  @{ d='ai'; n='DeepLearningAI'; id='UCcIXc5mJsHVYTZR1maL5l9w' }
+  @{ d='ai'; n='Stanford Online'; id='UCBa5G_ESCn8Yd4vw5U-gIcg'; f=$AIT }
+  @{ d='ai'; n='Tina Huang'; id='UC2UXDak6o7rBm23k3Vv5dww' }
+  @{ d='ai'; n='NetworkChuck'; id='UC9x0AN7BWHpCDHSm9NiJFJQ'; f=$AIT }
+  @{ d='ai'; n='AssemblyAI'; id='UCtatfZMf-8EkIwASXM4ts0A' }
+  @{ d='ai'; n='Cognitive Revolution'; id='UCjNRVMBVI30Sak_p6HRWhIA' }
+  @{ d='ai'; n='CNET'; id='UCOmcA3f_RrH6b9NmcNa4tdg'; f=$AIT }
+  @{ d='ai'; n='Engadget'; id='UC-6OW5aJYBFM33zXQlBKPNA'; f=$AIT }
+  @{ d='ai'; n='TechLinked'; id='UCeeFfhMcJa1kjtfZAGskOCA' }
+  @{ d='ai'; n='Runway'; id='UCUBqu_z5uP0AZhYtuyFZB3g' }
+  @{ d='ai'; n='LangChain'; id='UCC-lyoTfSrcJzA1ab3APAgw' }
+  @{ d='ai'; n='1littlecoder'; id='UCpV_X0VrL8-jg3t6wYGS-1g' }
+  @{ d='ai'; n='Sam Witteveen'; id='UC55ODQSvARtgSyc8ThfiepQ' }
+  @{ d='ai'; n='Cole Medin'; id='UCMwVTLZIRRUyyVrkjDpn4pA' }
+  @{ d='ai'; n='Nate B Jones'; id='UC0C-17n9iuUQPylguM1d-lQ' }
+  @{ d='ai'; n='StatQuest'; id='UCtYLUTtgS3k1Fg4y5tAhLbw' }
+  @{ d='fashion'; n='GQ India'; id='UCkxP6nWL35Yq6QEjiwWBITw' }
+  @{ d='fashion'; n='Vogue Japan'; id='UCn1qbwd476aiRH9d8RT5D0Q' }
+  @{ d='fashion'; n='The Business of Fashion'; id='UCe1qICvWRDbdH7-Fixvj7Bg' }
+  @{ d='fashion'; n='Fashion Channel'; id='UCepVy23t8l-CEaASZzfo9Jg' }
+  @{ d='fashion'; n='HauteLeMode'; id='UCoEj4uRzynPXEEegNqMnJVw' }
+  @{ d='fashion'; n='Bliss Foster'; id='UC1OR9yjgsvoFK3xxhCs-19Q' }
+  @{ d='fashion'; n='Tim Dessaint'; id='UCfJrdVVcWZMHLC--a4ovLLQ' }
+  @{ d='fashion'; n='Fashion Roadman'; id='UCVmPyrwjL0wepDhmvgzlOcA' }
+  @{ d='fashion'; n='Armani'; id='UCkU7qfV3iD-oxB7CGVWUsdg' }
+  @{ d='fashion'; n='Dolce&Gabbana'; id='UCnsNsFAFPvFwpbaHJf2JtCQ' }
+  @{ d='fashion'; n='Zegna'; id='UCj-b8RXOIM978XQaP35XQEQ' }
+  @{ d='fashion'; n='Ferragamo'; id='UCVDltIrs1_uH1RCDLckmJog' }
+  @{ d='fashion'; n='McQueen'; id='UCw5QfJ2YiUmCUM9lZPlXxhw' }
+  @{ d='fashion'; n='Lacoste'; id='UC7GZQ5TXd2OtOe4CWdJ2F-w' }
+  @{ d='fashion'; n='UNIQLO'; id='UCvm-1tfv4nk4dz_EHeRGbXw' }
+  @{ d='fashion'; n='MANGO'; id='UCXAYDnIfvOZKDAEOUTVQThg' }
+  @{ d='fashion'; n='Levi''s'; id='UCNFVl0Sp2AN0d2uALmaOarg' }
+  @{ d='sneakers'; n='ASICS'; id='UCcmYRPv2dNVkSWgCp_5M7yA' }
+  @{ d='sneakers'; n='Brooks Running'; id='UCron52kXo7EQyV2Zcx-sb4A' }
+  @{ d='sneakers'; n='Saucony'; id='UCjOb4igA7lDMD5nduq_mrkA' }
+  @{ d='sneakers'; n='JD Sports'; id='UCLo2AKP2axbd8Ij8dJCY2WQ'; f=$SNKT }
+  @{ d='sneakers'; n='Mr Foamer Simpson'; id='UC4gPKdabQVW2YyhCtO7JErw' }
+  @{ d='sneakers'; n='Seth Fowler'; id='UCgtHJiyE6ZwaJO65tdudDfw' }
+  @{ d='sneakers'; n='The Sole Supplier'; id='UCKyA-0bvYZLrnJuO7MLee0w' }
+  @{ d='sneakers'; n='Believe in the Run'; id='UC2-2J_y_jpOYz8Rld5C6C5w' }
+  @{ d='sneakers'; n='The Run Testers'; id='UCOBM9FasII4dKbyE_HKkbjw' }
+  @{ d='sneakers'; n='EDDBUD'; id='UC8Pnc_D6UQfr1hvPtLZLvjw' }
+  @{ d='sneakers'; n='Hes Kicks'; id='UC4Rr0bNviQhqG41aIG_HJJw' }
+  @{ d='fragrance'; n='Givenchy Beauty'; id='UCKls9SbX37kXKfZIPCmcIAg'; f=$FRAG }
+  @{ d='fragrance'; n='Prada Beauty'; id='UCc5VQ25KHdVFQ1yxLUPh9Wg' }
+  @{ d='fragrance'; n='Bvlgari'; id='UCkBSNLyWZMZcawIHHSDhk0w'; f=$FRAG }
+  @{ d='fragrance'; n='Amouage'; id='UCDIy4HugYvcn4bcwqQYezkw' }
+  @{ d='fragrance'; n='Ajmal Perfume'; id='UCCI1f7LB5IAgNd3L7IvQoPw' }
+  @{ d='fragrance'; n='Cubaknow'; id='UCzhBUw8MLmUl8cPMx63sFuw' }
+  @{ d='fragrance'; n='FragranceView'; id='UC_Zj9atmpE2MQBtzTfqDFfw' }
+  @{ d='fragrance'; n='Max Forti'; id='UCTwVlKdoBdE5hL7puoNvktA' }
+  @{ d='watches'; n='Citizen'; id='UCGcetO1r8KsAVA8erL3FNqA' }
+  @{ d='watches'; n='Longines'; id='UCtEHSLKBi3z4XO3C-_VnrGg' }
+  @{ d='watches'; n='Bell & Ross'; id='UCjgDlCgnhP-dNCp4DOJFAIw' }
+  @{ d='watches'; n='MB&F'; id='UCFbHZ399tTqxl_YHwOKSPnQ' }
+  @{ d='watches'; n='Swatch'; id='UCyIdwfzxXSx3zrm0clnYd2g' }
+  @{ d='watches'; n='Frederique Constant'; id='UCDSTKlu64LkhCG69sWR-QEA' }
+  @{ d='watches'; n='Phillips Watches'; id='UC1rfjl5iFe0_LehYGtfH0vQ' }
+  @{ d='watches'; n='Sotheby''s'; id='UCelkSnSbxvIfjjD01uPHHbg'; f=$WATT }
+  @{ d='watches'; n='aBlogtoWatch'; id='UCfaFafye0-ftr3roPVRU-Fg' }
+  @{ d='watches'; n='Worn & Wound'; id='UCYmdliVZaaxsqE6jiCzVnhA' }
+  @{ d='watches'; n='Revolution'; id='UCQM6HXCgJmhjeXjV_uqOZUg' }
+  @{ d='watches'; n='SwissWatchExpo'; id='UCeKX4jTaBVXU9l7Ai8l-uyw' }
+  @{ d='watches'; n='Bob''s Watches'; id='UClaDscm5Bz-bQEQavSvhttA' }
+  @{ d='watches'; n='CRM Jewelers'; id='UChpFWeF84jA5JeV3YyIo3pQ' }
+  @{ d='watches'; n='The Urban Gentry'; id='UC0ulDfOIUVoZAhHPuCTiawg' }
+  @{ d='watches'; n='Andrew Morgan Watches'; id='UCOu5VKZIHDXS-cHn9TOC0Qg' }
+  @{ d='watches'; n='The 1916 Company'; id='UCpn6IctAyZPk1QoHUAAJUnQ' }
+  @{ d='watches'; n='WatchAdvisor'; id='UCFh-oKEXamVSLQRzG2_23wQ' }
+  @{ d='screen'; n='Amazon MGM Studios'; id='UCf5CjDJvsFvtVIhkfmKAwAA' }
+  @{ d='screen'; n='Searchlight Pictures'; id='UCor9rW6PgxSQ9vUPWQdnaYQ' }
+  @{ d='screen'; n='StudiocanalUK'; id='UCFSILgKCKo35QYGz8Kob51g' }
+  @{ d='screen'; n='Sky TV'; id='UCxw5iQs7tt4qbcLa31shZ7Q' }
+  @{ d='screen'; n='BBC'; id='UCCj956IF62FbT7Gouszaj9w'; f=$FILMT }
+  @{ d='screen'; n='AMC+'; id='UCmxURUIJXKnoC7_i1fPhs7Q' }
+  @{ d='screen'; n='STARZ'; id='UCXVxMuWK6l_pCyxEk07EIRw' }
+  @{ d='screen'; n='SHOWTIME'; id='UCtwMWJr2BFPkuJTnSvCESSQ' }
+  @{ d='screen'; n='Still Watching Netflix'; id='UCGie8GMlUo3kBKIopdvumVQ' }
+  @{ d='screen'; n='Vanity Fair'; id='UCIsbLox_y9dCIMLd8tdC6qg'; f=$FILMT }
+  @{ d='screen'; n='Variety'; id='UCgRQHK8Ttr1j9xCEpCAlgbQ' }
+  @{ d='screen'; n='The Hollywood Reporter'; id='UCZ8Sxmkweh65HetaZfR8YuA' }
+  @{ d='screen'; n='Deadline'; id='UC0fTbhgouDMneMzSluKaXAA' }
+  @{ d='screen'; n='ScreenRant'; id='UC2iUwfYi_1FCGGqhOUNx-iA' }
+  @{ d='screen'; n='Entertainment Tonight'; id='UCdtXPiqI2cLorKaPrfpKc4g'; f=$FILMT }
+  @{ d='screen'; n='Mythri Movie Makers'; id='UCKZSn5C-RzrLjuWJF8wWiDw' }
+  @{ d='screen'; n='Geetha Arts'; id='UCiJfiEg1FImWsVuEu0L8X6Q' }
+  @{ d='screen'; n='SVF'; id='UC2GXNqco-k7fwg2SMM6SAzQ' }
+  @{ d='screen'; n='Lyca Productions'; id='UCA7gwgLgmCZ8DSmdf2bhb8g' }
+  @{ d='screen'; n='Excel Movies'; id='UCn9BuiRZGR_tPM2GGT4jN-w' }
+  @{ d='screen'; n='CJ ENM Movie'; id='UCRV0Gb4i99Aj9UiqCE8xlvw' }
+  @{ d='screen'; n='MUBI'; id='UCb6-VM5UQ4Czj_d3m9EPGfg' }
+  @{ d='screen'; n='Criterion'; id='UCAP57cF-FSjJKzzXg7ntPlQ' }
+  @{ d='screen'; n='ScreenCrush'; id='UCgMJGv4cQl8-q71AyFeFmtg' }
+  @{ d='screen'; n='Heavy Spoilers'; id='UCq3hT5JPPKy87JGbDls_5BQ' }
+  @{ d='screen'; n='New Rockstars'; id='UC7yRILFFJ2QZCykymr8LPwA' }
+  @{ d='screen'; n='Corridor Crew'; id='UCSpFnDQr88xCZ80N-X7t0nQ' }
+  @{ d='anime'; n='MAPPA'; id='UCjfAEJZdfbIjVHdo5yODfyQ' }
+  @{ d='anime'; n='Bandai Namco Filmworks'; id='UCQ5URCSs1f5Cz9rh-cDGxNQ' }
+  @{ d='anime'; n='Gigguk'; id='UC7dF9qfBMXrSlaaFFDvV_Yg' }
+  @{ d='anime'; n='The Anime Man'; id='UC3ETCazlHenpXEsrEJH-k5A' }
+  @{ d='anime'; n='Glass Reflection'; id='UCmEbe0XH51CI09gm_9Fcn8Q' }
+  @{ d='anime'; n='ONE PIECE Official'; id='UCdAHaWcKdpbT5XkN2Er6BUQ' }
+  @{ d='anime'; n='Pokémon'; id='UCFctpiB_Hnlk3ejWfHqSm6Q' }
+  @{ d='f1'; n='Aidan Millward'; id='UC6RKpfiMMylubgI6cAj2kNg' }
+  @{ d='f1'; n='Kym Illman'; id='UCZqNme_MY-jl_1ziSr2VMjA' }
 )
 
 # ---------------- http ----------------
@@ -394,7 +672,12 @@ $client.Timeout = [TimeSpan]::FromSeconds(25)
 $client.DefaultRequestHeaders.TryAddWithoutValidation('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36') | Out-Null
 $client.DefaultRequestHeaders.TryAddWithoutValidation('Accept-Language', 'en-US,en;q=0.9') | Out-Null
 
-function Get-Many([string[]]$urls) {
+function Get-Many([string[]]$urls) {   # in groups of 60, so a long list never overloads the connection
+  $all60 = @{}
+  for ($g = 0; $g -lt $urls.Count; $g += 60) { $r60 = Get-Group @($urls[$g..([Math]::Min($g + 59, $urls.Count - 1))]); foreach ($k in $r60.Keys) { $all60[$k] = $r60[$k] } }
+  $all60
+}
+function Get-Group([string[]]$urls) {
   $tasks = @(foreach ($u in $urls) { $client.GetStringAsync($u) })
   try { [Threading.Tasks.Task]::WaitAll($tasks, 60000) | Out-Null } catch {}
   $out = @{}
@@ -514,6 +797,8 @@ function Parse-Videos([string]$text, $ch) {
 # ---------------- gather ----------------
 $ok = 0; $failed = New-Object System.Collections.ArrayList
 $newsText = Get-Many @($NEWS | ForEach-Object { $_.u } | Select-Object -Unique)
+$again = @($NEWS | ForEach-Object { $_.u } | Select-Object -Unique | Where-Object { -not $newsText.ContainsKey($_) })
+if ($again.Count) { $r2 = Get-Many $again; foreach ($k in $r2.Keys) { $newsText[$k] = $r2[$k] } }   # one more try
 $ytUrls = $YT | ForEach-Object { "https://www.youtube.com/feeds/videos.xml?channel_id=$($_.id)" }
 $ytText = Get-Many $ytUrls
 
@@ -611,7 +896,7 @@ foreach ($s in $SOCIAL) {
 
 # official brand / team / studio websites: read their newsroom pages, then each new story page (saved, so each page is read once)
 $PAGES = @(
-  @{ d='ai'; n='Anthropic'; u='https://www.anthropic.com/news'; l='^/news/[a-z0-9-]+/?$' }
+  @{ d='ai'; n='Anthropic'; u='https://www.anthropic.com/news'; l='^/news/(?!announcements/?$)[a-z0-9-]+/?$' }
   @{ d='screen'; n='Netflix'; u='https://about.netflix.com/en/newsroom'; l='^/en/news/[a-z0-9-]+/?$' }
   @{ d='screen'; n='Marvel'; u='https://www.marvel.com/articles'; l='^/articles/(movies|tv-shows)/[a-z0-9-]+/?$' }
   @{ d='sneakers'; n='Nike'; u='https://about.nike.com/en/newsroom'; l='^/en/newsroom/releases/[a-z0-9-]+/?$' }
@@ -620,7 +905,7 @@ $PAGES = @(
   @{ d='anime'; n='VIZ'; u='https://www.viz.com/blog'; l='^/blog/posts/[a-z0-9-]+/?$' }
   @{ d='f1'; n='Williams Racing'; u='https://www.williamsf1.com/news'; l='^/articles/[0-9a-f-]{36}/[a-z0-9-]+/?$' }
   @{ d='f1'; n='Mercedes-AMG F1'; u='https://www.mercedesamgf1.com/news'; l='^/news/[a-z0-9-]+/?$' }
-  @{ d='f1'; n='Aston Martin F1'; u='https://www.astonmartinf1.com/en-GB/news'; l='^/en-GB/news/[a-z0-9-]+(/[a-z0-9-]+)?/?$' }
+  @{ d='f1'; n='Aston Martin F1'; u='https://www.astonmartinf1.com/en-GB/news'; l='^/en-GB/news/[a-z0-9-]+/[a-z0-9-]+/?$' }
   @{ d='f1'; n='Haas F1 Team'; u='https://www.haasf1team.com/news'; l='^/news/[a-z0-9-]+/?$' }
   @{ d='f1'; n='FIA'; u='https://www.fia.com/news'; l='^/news/[a-z0-9-]+/?$'; ft=$F1WORDS }
 )
@@ -752,7 +1037,11 @@ function Parse-ChannelPage([string]$h, $ch, [bool]$shorts) {
   }
   $out
 }
-if ($ytMissing.Count -gt 60) { $ytMissing = [Collections.ArrayList]@($ytMissing | Get-Random -Count 60) }   # keep each update quick; the saved shelf covers the rest
+$turnPath = Join-Path $dataDir 'yt-turns.json'; $turn = @{}
+if (Test-Path $turnPath) { try { (Get-Content -Raw -Encoding UTF8 $turnPath | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $turn[$_.Name] = [string]$_.Value } } catch {} }
+if ($ytMissing.Count -gt 72) { $ytMissing = [Collections.ArrayList]@($ytMissing | Sort-Object { [string]$turn[$_.id] } | Select-Object -First 72) }
+foreach ($ch in $ytMissing) { $turn[$ch.id] = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ') }
+Write-Json $turnPath $turn   # keep each update quick; the saved shelf covers the rest
 if ($ytMissing.Count) {
   $pageUrls = New-Object System.Collections.ArrayList
   foreach ($ch in $ytMissing) { [void]$pageUrls.Add("https://www.youtube.com/channel/$($ch.id)/videos"); [void]$pageUrls.Add("https://www.youtube.com/channel/$($ch.id)/shorts") }
@@ -840,7 +1129,7 @@ $ogPath = Join-Path $dataDir 'og-cache.json'
 $og = @{}
 if (Test-Path $ogPath) { try { (Get-Content -Raw -Encoding UTF8 $ogPath | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $og[$_.Name] = $_.Value } } catch {} }
 $cutoff = [DateTime]::UtcNow.AddDays(-10).ToString('yyyy-MM-ddTHH:mm:ssZ')
-$need = @($all | Where-Object { -not $_.image -and -not $og.ContainsKey($_.url) -and $_.published -and $_.published -ge $cutoff } | ForEach-Object { $_.url } | Select-Object -Unique | Select-Object -First 50)
+$need = @($all | Where-Object { -not $_.image -and -not $og.ContainsKey($_.url) -and $_.published -and $_.published -ge $cutoff } | ForEach-Object { $_.url } | Select-Object -Unique | Select-Object -First 100)
 if ($need.Count) {
   $pages = Get-Many $need
   foreach ($u in $need) {
@@ -863,6 +1152,12 @@ Write-Json $ogPath $og
 $desks = 'ai','fashion','sneakers','fragrance','watches','screen','anime','f1'
 $now = [DateTime]::UtcNow
 $news = [ordered]@{}; $videos = [ordered]@{}
+# every outlet (or channel) gets its newest item in first, then its second newest, and so on; older items wait until last
+function Pick-Turns($items, [string]$by, [int]$max, [int]$freshDays) {
+  $freshFrom = [DateTime]::UtcNow.AddDays(-$freshDays).ToString('yyyy-MM-ddTHH:mm:ssZ'); $n = @{}
+  $rows = @(foreach ($x in $items) { if (-not $x) { continue }; $who = [string]$x[$by]; $n[$who] = 1 + [int]$n[$who]; [pscustomobject]@{ r = $n[$who] + $(if ($x.published -lt $freshFrom) { 1000 } else { 0 }); p = [string]$x.published; x = $x } })
+  foreach ($row in @($rows | Sort-Object @{ e = 'r' }, @{ e = 'p'; Descending = $true } | Select-Object -First $max)) { $row.x }
+}
 foreach ($d in $desks) {
   $seen = @{}
   $tooOld = [DateTime]::UtcNow.AddDays(-45).ToString('yyyy-MM-ddTHH:mm:ssZ')
@@ -870,30 +1165,18 @@ foreach ($d in $desks) {
     $k = ($_.title.ToLower() -replace '[^a-z0-9]', ''); $u = $_.url
     if ($seen.ContainsKey($k) -or $seen.ContainsKey($u)) { $false } else { $seen[$k] = 1; $seen[$u] = 1; $true }
   })
-  $outlets = @($list | ForEach-Object { $_.source } | Select-Object -Unique).Count
-  $cap = [Math]::Max(3, [Math]::Ceiling(50 / [Math]::Max(1, $outlets)))
-  $per = @{}; $pick = New-Object System.Collections.ArrayList; $rest = New-Object System.Collections.ArrayList
-  foreach ($it in $list) { $s = $it.source; if ([int]$per[$s] -lt $cap) { $per[$s] = 1 + [int]$per[$s]; [void]$pick.Add($it) } else { [void]$rest.Add($it) } }
-  foreach ($it in $rest) { if ($pick.Count -ge 50) { break }; [void]$pick.Add($it) }
+  $pick = @(Pick-Turns $list 'source' 80 7)
   # official websites and social posts are kept in every section (up to 8 each), then the rest by the fair mix
   function Take-Varied($items, [int]$max, [int]$per) { $cnt = @{}; $out = New-Object System.Collections.ArrayList; foreach ($x in $items) { if ($out.Count -ge $max) { break }; if ([int]$cnt[$x.source] -lt $per) { $cnt[$x.source] = 1 + [int]$cnt[$x.source]; [void]$out.Add($x) } }; @($out) }
-  $must = @(@(Take-Varied @($list | Where-Object { $_.official }) 8 2) + @(Take-Varied @($list | Where-Object { $_.via }) 8 2))
+  $must = @(@(Take-Varied @($list | Where-Object { $_.official }) 10 2) + @(Take-Varied @($list | Where-Object { $_.via }) 10 2))
   $mustU = @{}; foreach ($it in $must) { $mustU[$it.url] = 1 }
-  $final = @($must) + @($pick | Where-Object { -not $mustU.ContainsKey($_.url) } | Select-Object -First ([Math]::Max(0, 50 - $must.Count)))
+  $final = @($must) + @($pick | Where-Object { -not $mustU.ContainsKey($_.url) } | Select-Object -First ([Math]::Max(0, 80 - $must.Count)))
   $news[$d] = @($final | Sort-Object { if ($_.published) { $_.published } else { '0' } } -Descending)
   $vs = @{}
   $pool = @($vids | Where-Object { $_.desk -eq $d -and $_.published -and $_.published -ge $now.AddDays(-45).ToString('yyyy-MM-ddTHH:mm:ssZ') } | Sort-Object { $_.published } -Descending | Where-Object { if ($vs.ContainsKey($_.id)) { $false } else { $vs[$_.id] = 1; $true } })
-  # a fair mix: up to 36 regular videos, Shorts fill the rest of the 60
-  # each channel gets a fair share first (newest first), then the rest fill by date
-  function Fair-Pick($items, [int]$max, [int]$cap) {
-    $per = @{}; $pick = New-Object System.Collections.ArrayList; $rest = New-Object System.Collections.ArrayList
-    foreach ($v in $items) { if ([int]$per[$v.channel] -lt $cap) { $per[$v.channel] = 1 + [int]$per[$v.channel]; [void]$pick.Add($v) } else { [void]$rest.Add($v) } }
-    foreach ($v in $rest) { if ($pick.Count -ge $max) { break }; [void]$pick.Add($v) }
-    @($pick | Sort-Object { $_.published } -Descending | Select-Object -First $max)
-  }
-  $longPool = @($pool | Where-Object { -not $_.short }); $shortPool = @($pool | Where-Object { $_.short })
-  $long = @(Fair-Pick $longPool 36 ([Math]::Max(2, [Math]::Ceiling(36 / [Math]::Max(1, @($longPool | ForEach-Object { $_.channel } | Select-Object -Unique).Count)))))
-  $sh = @(Fair-Pick $shortPool (60 - $long.Count) ([Math]::Max(2, [Math]::Ceiling(24 / [Math]::Max(1, @($shortPool | ForEach-Object { $_.channel } | Select-Object -Unique).Count)))))
+  # up to 60 regular videos, Shorts fill the rest of the 90
+  $long = @(Pick-Turns @($pool | Where-Object { -not $_.short }) 'channel' 60 14)
+  $sh = @(Pick-Turns @($pool | Where-Object { $_.short }) 'channel' (90 - $long.Count) 14)
   $videos[$d] = @(@($long) + @($sh) | Sort-Object { $_.published } -Descending)
 }
 $localDay = (Get-Date).ToString('yyyy-MM-dd')
