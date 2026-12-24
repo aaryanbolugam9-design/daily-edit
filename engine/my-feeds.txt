@@ -1,0 +1,2 @@
+# Your own feeds. One per line, same shape as sources.txt:
+# N | Name | country code | en | - | https://example.com/feed

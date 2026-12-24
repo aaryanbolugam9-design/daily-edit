@@ -1,0 +1,196 @@
+# The Pulse source registry. One feed per line:
+# trust | name | country | language | tags | feed address
+# trust: W = wire/public broadcaster/paper of record, N = news outlet, L = local outlet, S = specialist, O = official body, F = fact checker, T = tabloid or gossip
+# tags add a topic to everything in the feed (leave - for none)
+W|BBC News|GB|en|-|https://feeds.bbci.co.uk/news/world/rss.xml
+W|BBC News|GB|en|-|https://feeds.bbci.co.uk/news/rss.xml
+W|BBC News|GB|en|-|https://feeds.bbci.co.uk/news/world/africa/rss.xml
+W|BBC News|GB|en|-|https://feeds.bbci.co.uk/news/world/asia/rss.xml
+W|BBC News|GB|en|-|https://feeds.bbci.co.uk/news/world/asia/india/rss.xml
+W|BBC News|GB|en|-|https://feeds.bbci.co.uk/news/world/latin_america/rss.xml
+W|BBC News|GB|en|-|https://feeds.bbci.co.uk/news/world/middle_east/rss.xml
+W|BBC News|GB|en|-|https://feeds.bbci.co.uk/news/world/europe/rss.xml
+W|BBC News|GB|en|science|https://feeds.bbci.co.uk/news/science_and_environment/rss.xml
+W|Al Jazeera|QA|en|-|https://www.aljazeera.com/xml/rss/all.xml
+W|The Guardian|GB|en|-|https://www.theguardian.com/world/rss
+W|The Guardian|GB|en|crime|https://www.theguardian.com/uk/ukcrime/rss
+W|The Guardian|GB|en|science|https://www.theguardian.com/science/rss
+W|CNN|US|en|-|http://rss.cnn.com/rss/edition_world.rss
+W|CBS News|US|en|-|https://www.cbsnews.com/latest/rss/main
+W|CBS News|US|en|crime|https://www.cbsnews.com/latest/rss/crime
+W|ABC News|US|en|-|https://abcnews.go.com/abcnews/topstories
+W|ABC News|US|en|-|https://abcnews.go.com/abcnews/internationalheadlines
+W|NBC News|US|en|-|https://feeds.nbcnews.com/nbcnews/public/news
+W|NPR|US|en|-|https://feeds.npr.org/1001/rss.xml
+W|NPR|US|en|-|https://feeds.npr.org/1004/rss.xml
+W|PBS NewsHour|US|en|-|https://www.pbs.org/newshour/feeds/rss/headlines
+W|Sky News|GB|en|-|https://feeds.skynews.com/feeds/rss/world.xml
+W|Sky News|GB|en|-|https://feeds.skynews.com/feeds/rss/home.xml
+W|Sky News|GB|en|strange|https://feeds.skynews.com/feeds/rss/strange.xml
+W|Euronews|FR|en|-|https://www.euronews.com/rss
+W|Deutsche Welle|DE|en|-|https://rss.dw.com/rdf/rss-en-all
+W|France 24|FR|en|-|https://www.france24.com/en/rss
+W|The New York Times|US|en|-|https://rss.nytimes.com/services/xml/rss/nyt/World.xml
+W|The New York Times|US|en|-|https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml
+W|The Washington Post|US|en|-|https://feeds.washingtonpost.com/rss/world
+W|Bloomberg|US|en|-|https://feeds.bloomberg.com/politics/news.rss
+W|Bloomberg|US|en|-|https://feeds.bloomberg.com/markets/news.rss
+W|Financial Times|GB|en|-|https://www.ft.com/rss/home
+W|The Wall Street Journal|US|en|-|https://feeds.a.dj.com/rss/RSSWorldNews.xml
+N|The Independent|GB|en|-|https://www.independent.co.uk/news/world/rss
+N|UPI|US|en|-|https://rss.upi.com/news/top_news.rss
+N|UPI|US|en|strange|https://rss.upi.com/news/odd_news.rss
+N|CNBC|US|en|-|https://www.cnbc.com/id/100003114/device/rss/rss.html
+N|Fox News|US|en|-|https://moxie.foxnews.com/google-publisher/world.xml
+N|Fox News|US|en|crime|https://moxie.foxnews.com/google-publisher/us.xml
+T|Metro|GB|en|strange|https://metro.co.uk/news/weird/feed/
+T|New York Post|US|en|-|https://nypost.com/news/feed/
+W|The Hindu|IN|en|-|https://www.thehindu.com/news/national/feeder/default.rss
+W|The Hindu|IN|en|-|https://www.thehindu.com/news/international/feeder/default.rss
+W|The Hindu|IN|en|hyderabad|https://www.thehindu.com/news/cities/Hyderabad/feeder/default.rss
+W|The Hindu|IN|en|telangana|https://www.thehindu.com/news/national/telangana/feeder/default.rss
+W|The Indian Express|IN|en|-|https://indianexpress.com/section/india/feed/
+W|The Indian Express|IN|en|-|https://indianexpress.com/section/world/feed/
+N|Hindustan Times|IN|en|-|https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml
+N|Hindustan Times|IN|en|-|https://www.hindustantimes.com/feeds/rss/world-news/rssfeed.xml
+N|Hindustan Times|IN|en|internet|https://www.hindustantimes.com/feeds/rss/trending/rssfeed.xml
+N|The Times of India|IN|en|-|https://timesofindia.indiatimes.com/rssfeedstopstories.cms
+N|The Times of India|IN|en|-|https://timesofindia.indiatimes.com/rssfeeds/-2128936835.cms
+N|The Times of India|IN|en|hyderabad|https://timesofindia.indiatimes.com/rssfeeds/-2128816011.cms
+N|NDTV|IN|en|-|https://feeds.feedburner.com/ndtvnews-top-stories
+N|NDTV|IN|en|-|https://feeds.feedburner.com/ndtvnews-india-news
+N|NDTV|IN|en|internet|https://feeds.feedburner.com/ndtvnews-offbeat-news
+N|India Today|IN|en|-|https://www.indiatoday.in/rss/home
+N|The Economic Times|IN|en|-|https://economictimes.indiatimes.com/rssfeedstopstories.cms
+N|Business Standard|IN|en|-|https://www.business-standard.com/rss/latest.rss
+N|Mint|IN|en|-|https://www.livemint.com/rss/news
+L|The News Minute|IN|en|-|https://www.thenewsminute.com/stories.rss
+L|Telangana Today|IN|en|telangana|https://telanganatoday.com/feed
+L|Telangana Today|IN|en|hyderabad|https://telanganatoday.com/hyderabad/feed
+L|Deccan Chronicle|IN|en|-|https://www.deccanchronicle.com/google_feeds.xml
+L|The Siasat Daily|IN|en|hyderabad|https://www.siasat.com/feed/
+N|ThePrint|IN|en|-|https://theprint.in/feed/
+N|Scroll|IN|en|-|https://feeds.feedburner.com/ScrollinArticles.rss
+N|News18|IN|en|-|https://www.news18.com/commonfeeds/v1/eng/rss/india.xml
+N|News18|IN|en|internet|https://www.news18.com/commonfeeds/v1/eng/rss/viral.xml
+N|Firstpost|IN|en|-|https://www.firstpost.com/commonfeeds/v1/mfp/rss/world.xml
+N|Moneycontrol|IN|en|corporate|https://www.moneycontrol.com/rss/latestnews.xml
+F|Alt News|IN|en|-|https://www.altnews.in/feed/
+F|BOOM|IN|en|-|https://www.boomlive.in/feeds.xml
+F|Snopes|US|en|-|https://www.snopes.com/feed/
+F|Full Fact|GB|en|-|https://fullfact.org/feed/all/
+W|ABC Australia|AU|en|-|https://www.abc.net.au/news/feed/51120/rss.xml
+N|The Sydney Morning Herald|AU|en|-|https://www.smh.com.au/rss/feed.xml
+W|RNZ|NZ|en|-|https://www.rnz.co.nz/rss/national.xml
+W|CBC|CA|en|-|https://www.cbc.ca/webfeed/rss/rss-topstories
+W|CBC|CA|en|-|https://www.cbc.ca/webfeed/rss/rss-canada
+N|Global News|CA|en|-|https://globalnews.ca/feed/
+W|Yonhap|KR|en|-|https://en.yna.co.kr/RSS/news.xml
+N|The Korea Herald|KR|en|-|https://www.koreaherald.com/rss/newsAll
+N|The Korea Times|KR|en|-|https://www.koreatimes.co.kr/www/rss/rss.xml
+W|NHK|JP|ja|-|https://www3.nhk.or.jp/rss/news/cat0.xml
+N|The Japan Times|JP|en|-|https://www.japantimes.co.jp/feed/
+N|Japan Today|JP|en|-|https://japantoday.com/feed
+N|South China Morning Post|HK|en|-|https://www.scmp.com/rss/91/feed
+N|South China Morning Post|HK|en|-|https://www.scmp.com/rss/4/feed
+N|Hong Kong Free Press|HK|en|-|https://hongkongfp.com/feed/
+N|Taipei Times|TW|en|-|https://www.taipeitimes.com/xml/index.rss
+W|The Straits Times|SG|en|-|https://www.straitstimes.com/news/world/rss.xml
+W|The Straits Times|SG|en|-|https://www.straitstimes.com/news/asia/rss.xml
+W|CNA|SG|en|-|https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml
+N|Bangkok Post|TH|en|-|https://www.bangkokpost.com/rss/data/topstories.xml
+N|ANTARA|ID|en|-|https://en.antaranews.com/rss/news.xml
+N|Rappler|PH|en|-|https://www.rappler.com/feed/
+N|Philippine Daily Inquirer|PH|en|-|https://www.inquirer.net/fullfeed
+N|VnExpress|VN|en|-|https://e.vnexpress.net/rss/news.rss
+N|Malay Mail|MY|en|-|https://www.malaymail.com/feed/rss/malaysia
+N|Dawn|PK|en|-|https://www.dawn.com/feeds/home
+N|Geo News|PK|en|-|https://www.geo.tv/rss/1/1
+N|The Express Tribune|PK|en|-|https://tribune.com.pk/feed/home
+N|The Daily Star|BD|en|-|https://www.thedailystar.net/frontpage/rss.xml
+N|Ada Derana|LK|en|-|https://www.adaderana.lk/rss.php
+N|The Kathmandu Post|NP|en|-|https://kathmandupost.com/rss
+N|The Moscow Times|RU|en|-|https://www.themoscowtimes.com/rss/news
+N|Meduza|RU|en|-|https://meduza.io/rss/en/all
+N|The Kyiv Independent|UA|en|-|https://kyivindependent.com/news-archive/rss/
+N|Ukrainska Pravda|UA|en|-|https://www.pravda.com.ua/eng/rss/
+N|Der Spiegel|DE|en|-|https://www.spiegel.de/international/index.rss
+W|Tagesschau|DE|de|-|https://www.tagesschau.de/index~rss2.xml
+N|The Local Germany|DE|en|-|https://feeds.thelocal.com/rss/de
+N|The Local France|FR|en|-|https://feeds.thelocal.com/rss/fr
+N|The Local Italy|IT|en|-|https://feeds.thelocal.com/rss/it
+N|The Local Spain|ES|en|-|https://feeds.thelocal.com/rss/es
+W|Le Monde|FR|en|-|https://www.lemonde.fr/en/rss/une.xml
+W|Le Monde|FR|fr|-|https://www.lemonde.fr/rss/une.xml
+W|ANSA|IT|it|-|https://www.ansa.it/sito/ansait_rss.xml
+W|El País|ES|en|-|https://feeds.elpais.com/mrss-s/pages/ep/site/english.elpais.com/portada
+W|El País|ES|es|-|https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada
+W|BBC Mundo|GB|es|-|https://feeds.bbci.co.uk/mundo/rss.xml
+W|RTÉ|IE|en|-|https://www.rte.ie/feeds/rss/?index=/news/
+N|Notes from Poland|PL|en|-|https://notesfrompoland.com/feed/
+W|G1|BR|pt|-|https://g1.globo.com/rss/g1/
+N|MercoPress|UY|en|-|https://en.mercopress.com/rss/
+N|Buenos Aires Times|AR|en|-|https://www.batimes.com.ar/feed
+N|Mexico News Daily|MX|en|-|https://mexiconewsdaily.com/feed/
+S|InSight Crime|CO|en|crime|https://insightcrime.org/feed/
+N|The National|AE|en|-|https://www.thenationalnews.com/arc/outboundfeeds/rss/?outputType=xml
+N|Khaleej Times|AE|en|-|https://www.khaleejtimes.com/api/v1/collections/top-section.rss
+N|Gulf News|AE|en|-|https://gulfnews.com/api/v1/collections/latest-news.rss
+N|Arab News|SA|en|-|https://www.arabnews.com/rss.xml
+N|The Times of Israel|IL|en|-|https://www.timesofisrael.com/feed/
+N|Middle East Eye|GB|en|-|https://www.middleeasteye.net/rss
+N|allAfrica|ZA|en|-|https://allafrica.com/tools/headlines/rdf/latest/headlines.rdf
+N|Daily Maverick|ZA|en|-|https://www.dailymaverick.co.za/dmrss/
+N|Punch|NG|en|-|https://punchng.com/feed/
+N|Premium Times|NG|en|-|https://www.premiumtimesng.com/feed
+N|The Standard|KE|en|-|https://www.standardmedia.co.ke/rss/headlines.php
+N|Egypt Independent|EG|en|-|https://egyptindependent.com/feed/
+S|Law & Crime|US|en|crime|https://lawandcrime.com/feed/
+S|CrimeOnline|US|en|crime|https://www.crimeonline.com/feed/
+S|Court TV|US|en|crime|https://www.courttv.com/feed/
+S|OCCRP|NL|en|crime|https://www.occrp.org/en/feed
+S|The Marshall Project|US|en|crime|https://www.themarshallproject.org/rss/recent.rss
+S|ICIJ|US|en|exclusive|https://www.icij.org/feed/
+S|Bellingcat|NL|en|exclusive|https://www.bellingcat.com/feed/
+S|ProPublica|US|en|exclusive|https://www.propublica.org/feeds/propublica/main
+S|The Intercept|US|en|exclusive|https://theintercept.com/feed/?lang=en
+S|Retraction Watch|US|en|corporate|https://retractionwatch.com/feed/
+O|FBI|US|en|crime|https://www.fbi.gov/feeds/national-press-releases/rss.xml
+O|US Department of Justice|US|en|crime|https://www.justice.gov/news/rss?type=press_release&m=1
+O|UK National Crime Agency|GB|en|crime|https://www.nationalcrimeagency.gov.uk/news?format=feed&type=rss
+O|Europol|NL|en|crime|https://www.europol.europa.eu/cms/api/rss/news
+O|US SEC|US|en|corporate|https://www.sec.gov/news/pressreleases.rss
+O|UN News|US|en|-|https://news.un.org/feed/subscribe/en/news/all/rss.xml
+O|WHO|CH|en|safety|https://www.who.int/rss-feeds/news-english.xml
+O|CISA|US|en|safety|https://www.cisa.gov/cybersecurity-advisories/all.xml
+O|US National Hurricane Center|US|en|disaster|https://www.nhc.noaa.gov/index-at.xml
+O|Smithsonian Global Volcanism Program|US|en|disaster|https://volcano.si.edu/news/WeeklyVolcanoRSS.xml
+O|GDACS|IT|en|disaster|https://www.gdacs.org/xml/rss.xml
+O|Press Information Bureau|IN|en|-|https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3
+O|NASA|US|en|science|https://www.nasa.gov/feed/
+S|Live Science|US|en|science|https://www.livescience.com/feeds/all
+S|Space.com|US|en|science|https://www.space.com/feeds/all
+S|Smithsonian Magazine|US|en|history|https://www.smithsonianmag.com/rss/latest_articles/
+S|HeritageDaily|GB|en|history|https://www.heritagedaily.com/feed
+S|Arkeonews|TR|en|history|https://arkeonews.net/feed/
+S|Ancient Origins|IE|en|history|https://www.ancient-origins.net/rss.xml
+S|Archaeology Magazine|US|en|history|https://archaeology.org/feed/
+S|The History Blog|US|en|history|http://www.thehistoryblog.com/feed
+S|Atlas Obscura|US|en|history|https://www.atlasobscura.com/feeds/latest
+S|IFLScience|GB|en|science|https://www.iflscience.com/rss/ifls-latest-rss.xml
+S|ScienceAlert|AU|en|science|https://www.sciencealert.com/feed
+S|Phys.org|GB|en|science|https://phys.org/rss-feed/
+S|ScienceDaily|US|en|science|https://www.sciencedaily.com/rss/strange_offbeat.xml
+S|New Scientist|GB|en|science|https://www.newscientist.com/feed/home/
+S|Nature|GB|en|science|https://www.nature.com/nature.rss
+S|Mysterious Universe|AU|en|unknown|https://mysteriousuniverse.org/feed/
+S|Unexplained Mysteries|GB|en|unknown|https://www.unexplained-mysteries.com/news/umnews.xml
+S|Oddity Central|RO|en|strange|https://www.odditycentral.com/feed
+S|All That's Interesting|US|en|history|https://allthatsinteresting.com/feed
+S|Boing Boing|US|en|internet|https://boingboing.net/feed
+S|Know Your Meme|US|en|internet|https://knowyourmeme.com/newsfeed.rss
+S|The Daily Dot|US|en|internet|https://www.dailydot.com/feed/
+S|Product Hunt|US|en|internet|https://www.producthunt.com/feed
+T|TMZ|US|en|celebrity|https://www.tmz.com/rss.xml
+T|Page Six|US|en|celebrity|https://pagesix.com/feed/
+S|arXiv cs.AI|US|en|ai|https://rss.arxiv.org/rss/cs.AI

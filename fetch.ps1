@@ -552,6 +552,47 @@ $YT = @(
   @{ d='f1'; n='McLaren'; id='UC8dxVgZl9u5HeCOXnosCtuQ' }
   @{ d='f1'; n='Ferrari'; id='UCd8iY-kEHtaB8qt8MH--zGw'; f=$F1WORDS }
   @{ d='f1'; n='F1 Academy'; id='UCNtiHO5dvgowvZScesaKUqA' }
+  # ---- world news, and mysteries, history and science ----
+  @{ d='world'; n='ABC News'; id='UCBi2mrWuNuyYy4gbM6fU18Q' }
+  @{ d='world'; n='ABC News Australia'; id='UCVgO39Bk5sMo66-6o6Spn6Q' }
+  @{ d='world'; n='Al Jazeera English'; id='UCNye-wNBqNL5ZzHSJj3l8Bg' }
+  @{ d='world'; n='Associated Press'; id='UC52X5wxOL_s5yw0dQk7NtgA' }
+  @{ d='world'; n='BBC News'; id='UC16niRr50-MSBwiO3YDb3RA' }
+  @{ d='world'; n='CBS News'; id='UC8p1vwvWtl6T73JiExfWs1g' }
+  @{ d='world'; n='Channel 4 News'; id='UCTrQ7HXWRRxr7OsOtodr2_w' }
+  @{ d='world'; n='CNA Insider'; id='UC_Lnb8ZHqqgLbp-7hltuT9w' }
+  @{ d='world'; n='CNN'; id='UCupvZG-5ko_eiXAupbDfxWw' }
+  @{ d='world'; n='DW News'; id='UCknLrEdhRCp1aegoMqRaCZg' }
+  @{ d='world'; n='euronews'; id='UCSrZ3UV4jOidv8ppoVuvW9Q' }
+  @{ d='world'; n='Guardian News'; id='UCIRYBXDze5krPDzAEOxFGVA' }
+  @{ d='world'; n='The Indian Express'; id='UCJEDFSxHHOW1PpBccdSxOTA' }
+  @{ d='world'; n='India Today'; id='UCYPvAwZP8pZhSMW8qs7cVCw' }
+  @{ d='world'; n='NBC News'; id='UCeY0bbntWzzVIaj2z3QigXg' }
+  @{ d='world'; n='NDTV'; id='UCZFMm1mMw0F81Z37aaEzTUA' }
+  @{ d='world'; n='PBS NewsHour'; id='UC6ZFN9Tx6xh-skXCuRHCDpQ' }
+  @{ d='world'; n='Reuters'; id='UChqUTb7kYRX8-EiaN3XFrSQ' }
+  @{ d='world'; n='Sky News'; id='UCoMdktPbSTixAyNGwb-UYkQ' }
+  @{ d='world'; n='ThePrint'; id='UCuyRsHZILrU7ZDIAbGASHdA' }
+  @{ d='world'; n='VICE News'; id='UCZaT_X_mc0BI-djXOlfhqWQ' }
+  @{ d='world'; n='WION'; id='UC_gUM8rL-Lrg6O3adPW9K1g' }
+  @{ d='unknown'; n='Astrum'; id='UC-9b7aDP6ZN0coj9-xFnrtw' }
+  @{ d='unknown'; n='EVNautilus'; id='UC1KOOWHthbQVXH2kZue3_xA' }
+  @{ d='unknown'; n='Fascinating Horror'; id='UCFXad0mx4WxY1fXdbvtg0CQ' }
+  @{ d='unknown'; n='HISTORY'; id='UC9MAhZQQd9egwWCxrwSIsJQ' }
+  @{ d='unknown'; n='History Hit'; id='UCZwU2G-KVl-P-O-B35chZOQ' }
+  @{ d='unknown'; n='Kurzgesagt'; id='UCsXVk37bltHxD1rDPwtNM8Q' }
+  @{ d='unknown'; n='LEMMiNO'; id='UCRcgy6GzDeccI7dkbbBna3Q' }
+  @{ d='unknown'; n='MBARI'; id='UCFXww6CrLAHhyZQCDnJ2g2A' }
+  @{ d='unknown'; n='NASA'; id='UCLA_DiR1FfKNvjuUpBHmylQ' }
+  @{ d='unknown'; n='National Geographic'; id='UCpVm7bg6pXKo1Pr6k5kxG9A' }
+  @{ d='unknown'; n='New Scientist'; id='UCt5OA3LingpZBeEyPYmputQ' }
+  @{ d='unknown'; n='OceanX'; id='UC3_H98ZINzMGlNOT_jg1HDw' }
+  @{ d='unknown'; n='PBS Space Time'; id='UC7_gcs09iThXybpVgjHZ_7g' }
+  @{ d='unknown'; n='SciShow'; id='UCZYTClx2T1of7BRZ86-8fow' }
+  @{ d='unknown'; n='The Why Files'; id='UCIFk2uvCNcEmZ77g0ESKLcQ' }
+  @{ d='unknown'; n='Thoughty2'; id='UCRlICXvO4XR4HMeEB9JjDlA' }
+  @{ d='unknown'; n='Timeline'; id='UC88lvyJe7aHZmcvzvubDFRg' }
+  @{ d='unknown'; n='Veritasium'; id='UCHnyfMqiRRG1u-2MsSQLbXA' }
   # ---- round 4: tested on GitHub before adding ----
   @{ d='ai'; n='Lex Clips'; id='UCJIfeSCssxSC_Dhc5s7woww'; f=$AIT }
   @{ d='ai'; n='No Priors'; id='UCSI7h9hydQ40K5MJHnCrQvw' }
@@ -1149,7 +1190,7 @@ if ($og.Count -gt 3000) { $keep = @{}; foreach ($it in $all) { if ($og.ContainsK
 Write-Json $ogPath $og
 
 # ---------------- build edition ----------------
-$desks = 'ai','fashion','sneakers','fragrance','watches','screen','anime','f1'
+$desks = 'ai','fashion','sneakers','fragrance','watches','screen','anime','f1','world','unknown'   # world and unknown: videos here, stories from engine\pulse.mjs
 $now = [DateTime]::UtcNow
 $news = [ordered]@{}; $videos = [ordered]@{}
 # every outlet (or channel) gets its newest item in first, then its second newest, and so on; older items wait until last

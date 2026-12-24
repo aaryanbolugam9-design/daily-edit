@@ -1,4 +1,4 @@
-# Builds the website version of The Daily Edit into .\site (used by GitHub Pages)
+﻿# Builds the website version of The Daily Edit into .\site (used by GitHub Pages)
 param([string]$Root = $PSScriptRoot)
 $ErrorActionPreference = 'Stop'
 $data = Join-Path $Root 'data'
@@ -29,6 +29,7 @@ $tpl = $tpl.Replace("const BUILD='dev';", "const BUILD='$build';")
 $page = $tpl.Replace('</head>', "<script id=""edition"" type=""application/json"">$($edText.Replace('</', '<\/'))</script>`n</head>")
 [IO.File]::WriteAllText((Join-Path $site 'index.html'), $page, $utf8)
 [IO.File]::WriteAllText((Join-Path $site 'edition.json'), $edText, $utf8)
+foreach ($f in 'pulse.json', 'sources.json', 'alerts.json') { $p = Join-Path $data $f; if (Test-Path $p) { Copy-Item $p $site -Force } }   # The Pulse
 [IO.File]::WriteAllText((Join-Path $site 'status.json'), (@{ running = $false; finishedAt = $ed.updated; build = $build } | ConvertTo-Json -Compress), $utf8)
 
 # daily brief archive
