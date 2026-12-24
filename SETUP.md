@@ -13,7 +13,8 @@ Nothing at the moment. GitHub Actions and Pages are free for public projects, an
 1. Install the free **ntfy** app on your phone.
 2. In ntfy, subscribe to a topic with a long, hard-to-guess name. Anyone who knows the name can read it.
 3. On GitHub, open the project, then Settings > Secrets and variables > Actions > New repository secret. Name it `NTFY_TOPIC` and paste the topic name.
-4. Optional: add `NTFY_LEVEL` with `URGENT`, `HIGH PRIORITY` or `IMPORTANT`.
+4. Within about 10 minutes a test message, "Alerts are connected", arrives on your phone. Between 11 PM and 7 AM India time only urgent alerts are sent; the rest come as one summary after 7 AM.
+5. Optional: add `NTFY_LEVEL` with `URGENT`, `HIGH PRIORITY` or `IMPORTANT`.
 
 ## Optional keys (add them the same way)
 | Secret | What it adds | Notes |
